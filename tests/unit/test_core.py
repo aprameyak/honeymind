@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT))
 
-from ml.features.extractor import extract_features, normalize_action, build_session_summary
+from ml.features.extractor import FEATURE_KEYS, extract_features, normalize_action, build_session_summary
 from deception.engine import DeceptionEngine
 from deception.environment import EnvironmentState
 from deception.policy import DeceptionPolicy
@@ -118,3 +118,15 @@ def test_actor_allowlist_blocks_external():
 def test_actor_allowlist_permits_lab():
     assert_allowed("honeypot-ssh")
     assert_allowed("http://localhost:8080")
+
+
+def test_feature_extraction_empty_and_missing_keys():
+    empty_feats = extract_features([])
+    assert list(empty_feats.keys()) == FEATURE_KEYS
+    assert all(v == 0.0 for v in empty_feats.values())
+
+    malformed_feats = extract_features([{}, {"action": None, "action_type": None, "session_depth": None}])
+    assert list(malformed_feats.keys()) == FEATURE_KEYS
+    assert malformed_feats["session_duration"] == 0.0
+    assert malformed_feats["command_count"] == 2.0
+    assert malformed_feats["session_depth"] == 0.0
