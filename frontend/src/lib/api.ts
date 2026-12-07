@@ -1,9 +1,14 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+/**
+ * Perform a non-cached JSON GET request against the HoneyMind backend API.
+ *
+ * @throws {Error} When the response status is not 2xx.
+ */
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`${path} failed: ${res.status}`);
-  return res.json();
+  return res.json() as Promise<T>;
 }
 
 export type Overview = {
@@ -30,6 +35,13 @@ export type SessionRow = {
   confidence?: number;
 };
 
+export type SessionDetail = SessionRow & {
+  semantic_actions: string[];
+  session_summary: string;
+  feature_vector: Record<string, unknown>;
+  artifacts_accessed: string[];
+};
+
 export type EventRow = {
   id: string;
   timestamp: string;
@@ -46,6 +58,7 @@ export type ClusterRow = {
   size: number;
   common_behaviors: Record<string, number>;
   representative_session_ids: string[];
+  distance_hint?: number | null;
 };
 
 export type AnomalyRow = {
@@ -66,18 +79,42 @@ export type ExperimentRow = {
   config: Record<string, unknown>;
 };
 
+export type AnalysisSummary = {
+  session_id: string;
+  summary: string;
+  experimental_classification: string;
+  confidence: number;
+  caveats: string;
+};
+
+export type RecomputeResult = {
+  sessions_processed: number;
+  clusters: number;
+  anomalies: number;
+  model_run_ids: Record<string, string>;
+};
+
 export const api = {
-  overview: () => get<Overview>("/analytics/overview"),
-  sessions: () => get<SessionRow[]>("/sessions"),
-  session: (id: string) => get<any>(`/sessions/${id}`),
-  events: (id: string) => get<EventRow[]>(`/sessions/${id}/events`),
-  analysis: (id: string) => get<any>(`/sessions/${id}/analysis`),
-  clusters: () => get<ClusterRow[]>("/analytics/clusters"),
-  anomalies: () => get<AnomalyRow[]>("/analytics/anomalies"),
-  experiments: () => get<ExperimentRow[]>("/experiments"),
-  recompute: async () => {
+  /** Fetch aggregate dashboard metrics, time-series counts, and distributions. Throws on HTTP error. */
+  overview: (): Promise<Overview> => get<Overview>("/analytics/overview"),
+  /** Fetch recent honeypot sessions ordered by start time. Throws on HTTP error. */
+  sessions: (): Promise<SessionRow[]> => get<SessionRow[]>("/sessions"),
+  /** Fetch full details for a single session, including extracted features and accessed artifacts. Throws on 404 or HTTP error. */
+  session: (id: string): Promise<SessionDetail> => get<SessionDetail>(`/sessions/${id}`),
+  /** Fetch ordered interaction events recorded for a session. Throws on 404 or HTTP error. */
+  events: (id: string): Promise<EventRow[]> => get<EventRow[]>(`/sessions/${id}/events`),
+  /** Fetch the analyst summary and experimental classification for a session. Throws on 404 or HTTP error. */
+  analysis: (id: string): Promise<AnalysisSummary> => get<AnalysisSummary>(`/sessions/${id}/analysis`),
+  /** Fetch discovered behavioral clusters and their representative sessions. Throws on HTTP error. */
+  clusters: (): Promise<ClusterRow[]> => get<ClusterRow[]>("/analytics/clusters"),
+  /** Fetch Isolation Forest anomaly scores and per-feature contributions. Throws on HTTP error. */
+  anomalies: (): Promise<AnomalyRow[]> => get<AnomalyRow[]>("/analytics/anomalies"),
+  /** Fetch configured deception experiments and their parameters. Throws on HTTP error. */
+  experiments: (): Promise<ExperimentRow[]> => get<ExperimentRow[]>("/experiments"),
+  /** Trigger backend feature extraction, clustering, and anomaly recomputation. Throws on HTTP error. */
+  recompute: async (): Promise<RecomputeResult> => {
     const res = await fetch(`${API_URL}/analysis/recompute`, { method: "POST" });
-    if (!res.ok) throw new Error("recompute failed");
-    return res.json();
+    if (!res.ok) throw new Error(`recompute failed: ${res.status}`);
+    return res.json() as Promise<RecomputeResult>;
   },
 };
