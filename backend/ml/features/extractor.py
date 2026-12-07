@@ -82,9 +82,13 @@ def extract_features(events: list[dict[str, Any]]) -> dict[str, float]:
             "unique_resources": 0.0,
         }
 
-    timestamps = [e["timestamp"] for e in events]
-    duration = max((timestamps[-1] - timestamps[0]).total_seconds(), 0.0)
-    actions = [e.get("action", "") for e in events]
+    timestamps = [e["timestamp"] for e in events if e.get("timestamp") is not None]
+    duration = (
+        max((timestamps[-1] - timestamps[0]).total_seconds(), 0.0)
+        if len(timestamps) >= 2
+        else 0.0
+    )
+    actions = [e.get("action") or "" for e in events]
     command_count = float(len(actions))
     unique = len(set(actions))
     unique_ratio = unique / command_count if command_count else 0.0
@@ -104,20 +108,21 @@ def extract_features(events: list[dict[str, Any]]) -> dict[str, float]:
     deception = 0
     resources: set[str] = set()
     for e in events:
-        a = e.get("action", "")
+        a = e.get("action") or ""
+        action_type = e.get("action_type") or ""
         cmd = a.split()[0] if a.split() else ""
         if cmd in RECON_CMDS:
             recon += 1
         if cmd in FS_CMDS:
             fs += 1
-        if e.get("action_type", "").startswith("auth") or "login" in a.lower():
+        if action_type.startswith("auth") or "login" in a.lower():
             auth += 1
-        if any(s.lower() in a.lower() for s in SECRET_PATHS) or e.get("action_type") == "artifact_access":
+        if any(s.lower() in a.lower() for s in SECRET_PATHS) or action_type == "artifact_access":
             deception += 1
         for token in re.findall(r"(/[\w./-]+)", a):
             resources.add(token)
 
-    depth = max((e.get("session_depth", 0) for e in events), default=0)
+    depth = max(((e.get("session_depth") or 0) for e in events), default=0)
     return {
         "session_duration": float(duration),
         "command_count": command_count,
