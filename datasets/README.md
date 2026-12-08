@@ -1,1 +1,32 @@
 # Generated experimental datasets and evaluation reports land here.
+
+This directory holds the artifacts the lab produces while honeymind runs:
+
+- **Raw session datasets** — simulated actor traffic (scripted scanners, recon bots, and human-simulated sessions) is persisted by the backend. Inspect them through the API rather than files: `GET /sessions` lists sessions, and the analysis endpoints below summarize them.
+- **`evaluation_report.json`** — written by the offline evaluation script in `backend/ml/evaluation/` after comparing static vs adaptive engagement and scoring the classifier.
+
+## How the data gets here
+
+The actors generator replays fixed command lists with different pacing against the decoy services:
+
+```bash
+docker compose --profile actors run --rm actors
+```
+
+That generates labeled traffic. To refresh the clusters, anomaly scores, and labels afterwards:
+
+```bash
+curl -X POST http://localhost:8000/analysis/recompute
+```
+
+## Querying the data locally
+
+With the stack up (`docker compose up -d --build`), the same endpoints the dashboard uses are available on the API (default port `8000`):
+
+```bash
+curl -s http://localhost:8000/sessions               # raw session list
+curl -s http://localhost:8000/analytics/clusters     # DBSCAN cluster assignments
+curl -s http://localhost:8000/analytics/anomalies    # IsolationForest anomaly scores
+```
+
+Sessions come from the three decoy services in `honeypots/` (SSH emulator on `2222`, HTTP portal on `8080`, fake internal REST API on `8081`). The analysis itself lives in `backend/ml/` and is documented in the repository README ("Features" and "Configuration, tests, and evaluation").
