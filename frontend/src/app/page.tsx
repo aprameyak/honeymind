@@ -15,9 +15,37 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import type { TooltipProps } from "recharts";
 import { api, Overview } from "@/lib/api";
 
 const COLORS = ["#3ecf8e", "#508cff", "#f0b429", "#ef5f5f", "#a78bfa"];
+
+const MAX_AXIS_LABEL = 14;
+
+function truncateLabel(name: string): string {
+  return name.length > MAX_AXIS_LABEL ? `${name.slice(0, MAX_AXIS_LABEL - 1)}…` : name;
+}
+
+/** Shared chart tooltip styled with the project theme tokens (bg-panel, border-line). */
+function ChartTooltip({ active, payload, label }: TooltipProps<number, string>) {
+  if (!active || !payload || payload.length === 0) return null;
+  return (
+    <div className="border border-line bg-panel px-3 py-2 text-xs text-slate-100 shadow-lg">
+      {label != null && <div className="mb-1 text-mute">{label}</div>}
+      {payload.map((entry, index) => (
+        <div key={index} className="flex items-center gap-2">
+          {entry.color && (
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
+          )}
+          <span>
+            {entry.name ? `${entry.name}: ` : ""}
+            {typeof entry.value === "number" ? entry.value.toLocaleString() : entry.value}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function OverviewPage() {
   const [data, setData] = useState<Overview | null>(null);
@@ -94,7 +122,7 @@ export default function OverviewPage() {
               <CartesianGrid stroke="#243049" strokeDasharray="3 3" />
               <XAxis dataKey="date" stroke="#8b9bb4" tick={{ fontSize: 11 }} />
               <YAxis stroke="#8b9bb4" tick={{ fontSize: 11 }} allowDecimals={false} />
-              <Tooltip contentStyle={{ background: "#121a2b", border: "1px solid #243049" }} />
+              <Tooltip content={<ChartTooltip />} />
               <Area type="monotone" dataKey="count" stroke="#3ecf8e" fill="#3ecf8e33" />
             </AreaChart>
           </ResponsiveContainer>
@@ -104,12 +132,12 @@ export default function OverviewPage() {
           <h2 className="text-sm text-mute mb-3">Service distribution</h2>
           <ResponsiveContainer width="100%" height="85%">
             <PieChart>
-              <Pie data={services} dataKey="value" nameKey="name" outerRadius={90} label>
+              <Pie data={services} dataKey="value" nameKey="name" outerRadius={90} label={(entry) => truncateLabel(entry.name)}>
                 {services.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ background: "#121a2b", border: "1px solid #243049" }} />
+              <Tooltip content={<ChartTooltip />} />
             </PieChart>
           </ResponsiveContainer>
         </section>
@@ -119,9 +147,9 @@ export default function OverviewPage() {
           <ResponsiveContainer width="100%" height="85%">
             <BarChart data={actors}>
               <CartesianGrid stroke="#243049" strokeDasharray="3 3" />
-              <XAxis dataKey="name" stroke="#8b9bb4" tick={{ fontSize: 10 }} />
+              <XAxis dataKey="name" stroke="#8b9bb4" tick={{ fontSize: 10 }} tickFormatter={truncateLabel} height={48} />
               <YAxis stroke="#8b9bb4" allowDecimals={false} />
-              <Tooltip contentStyle={{ background: "#121a2b", border: "1px solid #243049" }} />
+              <Tooltip content={<ChartTooltip />} />
               <Bar dataKey="value" fill="#508cff" />
             </BarChart>
           </ResponsiveContainer>
