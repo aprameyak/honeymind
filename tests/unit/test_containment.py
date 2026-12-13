@@ -52,3 +52,25 @@ def test_honeypot_network_is_internal():
     assert data["networks"]["honeypot_net"].get("internal") is True
     assert "Deception Gateway" not in (ROOT / "README.md").read_text()
     assert "Deception Gateway" not in (ROOT / "ARCHITECTURE.md").read_text()
+
+
+def test_settings_require_ingest_token():
+    import pytest
+    from pydantic import ValidationError
+
+    from config import Settings
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, ingest_token="")
+    assert Settings(_env_file=None, ingest_token="x").backend_host == "127.0.0.1"
+
+
+def test_ssh_sessions_are_capped(monkeypatch):
+    from honeypots.ssh import app as ssh
+
+    monkeypatch.setattr(ssh, "MAX_SESSIONS", 3)
+    ssh.sessions.clear()
+    for i in range(5):
+        ssh._touch(f"s{i}", {"history": [], "depth": 0, "user": "deploy"})
+    assert list(ssh.sessions) == ["s2", "s3", "s4"]
+    ssh.sessions.clear()

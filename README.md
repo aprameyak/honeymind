@@ -74,7 +74,7 @@ python scripts/run_evaluation.py
 
 ## How it works
 
-1. Honeypots (`honeypots/ssh/app.py`, `honeypots/http/app.py`, `honeypots/api/app.py`) post each interaction to `POST /ingest/events`, optionally with an `x-ingest-token` header. The SSH emulator asks `POST /deception/respond` for command output.
+1. Honeypots (`honeypots/ssh/app.py`, `honeypots/http/app.py`, `honeypots/api/app.py`) post each interaction to `POST /ingest/events` with the `x-ingest-token` header. The SSH emulator asks `POST /deception/respond` for command output.
 2. `backend/deception/policy.py` picks a strategy from simple rules over the session's features and actions. `backend/deception/engine.py` returns deterministic responses from a per-session fictional environment and strips prompt-injection patterns from input. The engine has an LLM hook, but no provider is wired up, so all responses are deterministic.
 3. `POST /analysis/recompute` (`backend/services/analysis.py`) maps raw actions to semantic labels, extracts features (`backend/ml/features/extractor.py`), embeds a text summary with a SHA-256 feature-hashing embedding (`backend/ml/embeddings/service.py`, no neural model), then runs DBSCAN, IsolationForest, and the rule-based actor classifier. Each run records algorithm, version, params, and seed.
 4. The dashboard (`frontend/src/app/`) shows an overview, live sessions, a session explorer, clusters, anomalies, experiments, and per-session analysis.
