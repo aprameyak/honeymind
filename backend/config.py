@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     honeymind_env: str = "lab"
     ingest_token: str = ""
     cors_origins: str = "http://localhost:3001,http://localhost:3000"
+    deception_policy_mode: str = "rule_based"  # or "qlearning"
+    qtable_path: str = "./data/qlearning_qtable.json"
 
     @field_validator("llm_api_key")
     @classmethod

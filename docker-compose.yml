@@ -30,6 +30,8 @@ services:
       DATABASE_URL_SYNC: postgresql://${POSTGRES_USER:-honeymind}:${POSTGRES_PASSWORD:-honeymind_lab_only_change_me}@postgres:5432/${POSTGRES_DB:-honeymind}
     ports:
       - "127.0.0.1:8000:8000"
+    volumes:
+      - qlearning_data:/app/data
     depends_on:
       postgres:
         condition: service_healthy
@@ -197,3 +199,4 @@ networks:
 
 volumes:
   pgdata:
+  qlearning_data:

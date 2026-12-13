@@ -11,7 +11,8 @@ Lab for adaptive honeypots and attacker-session analysis. Isolated defensive lab
 | **Session Engine** | Groups events into sessions; builds semantic action sequences and summaries |
 | **EnvironmentState** | Maintains coherent fictional company/network world state |
 | **DeceptionEngine** | Deterministic + optional LLM synthetic responses with strict validation |
-| **DeceptionPolicy** | Rule-based adaptive strategy selection |
+| **DeceptionPolicy** | Rule-based adaptive strategy selection (default; also the Q-learning fallback and baseline) |
+| **QLearningPolicy** | Epsilon-greedy learner over the same strategies, JSON-persisted Q-table (`DECEPTION_POLICY_MODE=qlearning`) |
 | **EmbeddingService** | Pluggable local embeddings for actions and sessions |
 | **FeatureService** | Behavioral numerical feature vectors |
 | **ClusteringService** | DBSCAN (optional HDBSCAN) unsupervised grouping |

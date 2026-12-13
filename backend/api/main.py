@@ -41,7 +41,7 @@ from models.schemas import (
 )
 from services.analysis import TelemetryService, AnalysisService
 from deception.engine import DeceptionEngine
-from deception.policy import DeceptionPolicy
+from deception.policy import build_deception_policy
 
 logger = logging.getLogger("honeymind")
 handler = logging.StreamHandler()
@@ -74,7 +74,7 @@ def _require_ingest_token(request: Request) -> None:
 
 _rate_buckets: dict[str, deque] = defaultdict(deque)
 deception_engine = DeceptionEngine()
-deception_policy = DeceptionPolicy()
+deception_policy = build_deception_policy(settings.deception_policy_mode, settings.qtable_path)
 
 
 @app.middleware("http")
@@ -115,6 +115,7 @@ async def ingest_event(request: Request, payload: EventIngest, db: AsyncSession 
 async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(get_db)) -> DeceptionResponse:
     session_id = req.session_id or uuid.uuid4()
     decision = deception_policy.select(
+        session_id=str(session_id),
         session_state={
             "session_depth": req.behavior_hints.get("session_depth", len(req.history)),
             "semantic_actions": req.behavior_hints.get("semantic_actions", []),
