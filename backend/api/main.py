@@ -68,10 +68,8 @@ app.add_middleware(
 
 def _require_ingest_token(request: Request) -> None:
     expected = settings.ingest_token.strip()
-    if not expected:
-        return
     got = request.headers.get("x-ingest-token", "")
-    if got != expected:
+    if not expected or got != expected:
         raise HTTPException(status_code=401, detail="invalid ingest token")
 
 _rate_buckets: dict[str, deque] = defaultdict(deque)

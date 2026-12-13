@@ -61,6 +61,7 @@ async def test_ingest_and_list(client):
             "session_depth": 1,
             "actor_label": "HUMAN",
         },
+        headers={"x-ingest-token": "test-ingest-token"},
     )
     assert r.status_code == 200
     sessions = await client.get("/sessions")
@@ -115,3 +116,21 @@ async def test_rate_limit_headers_size(client):
         headers={"content-type": "application/json", "content-length": "70000"},
     )
     assert r.status_code == 413
+
+
+@pytest.mark.asyncio
+async def test_ingest_rejected_without_configured_token(client, monkeypatch):
+    from config import settings
+
+    monkeypatch.setattr(settings, "ingest_token", "")
+    body = {
+        "session_id": str(uuid.uuid4()),
+        "service": "ssh",
+        "action_type": "command",
+        "action": "id",
+        "response_type": "deterministic",
+        "latency_ms": 1,
+        "session_depth": 1,
+    }
+    r = await client.post("/ingest/events", json=body)
+    assert r.status_code == 401

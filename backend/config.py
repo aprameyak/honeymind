@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 import re
 
 
@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://honeymind:honeymind_lab_only_change_me@localhost:5432/honeymind"
     database_url_sync: str = "postgresql://honeymind:honeymind_lab_only_change_me@localhost:5432/honeymind"
-    backend_host: str = "0.0.0.0"
+    backend_host: str = "127.0.0.1"
     backend_port: int = 8000
     llm_provider: str = "none"
     llm_api_key: str = ""
@@ -30,6 +30,12 @@ class Settings(BaseSettings):
         if v and re.search(r"AKIA[0-9A-Z]{16}", v):
             raise ValueError("Refusing AWS-style access key material in HoneyMind configuration")
         return v
+
+    @model_validator(mode="after")
+    def require_ingest_token(self) -> "Settings":
+        if not self.ingest_token.strip():
+            raise ValueError("INGEST_TOKEN must be set")
+        return self
 
 
 settings = Settings()

@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import time
 import uuid
+from collections import OrderedDict
 from typing import Any
 
 import httpx
@@ -16,7 +17,16 @@ MODE = os.getenv("DECEPTION_MODE", "adaptive")
 INGEST_TOKEN = os.getenv("INGEST_TOKEN", "").strip()
 
 app = FastAPI(title="HoneyMind SSH Emulator")
-sessions: dict[str, dict[str, Any]] = {}
+MAX_SESSIONS = 10000
+sessions: OrderedDict[str, dict[str, Any]] = OrderedDict()
+
+
+def _touch(sid: str, state: dict[str, Any]) -> dict[str, Any]:
+    sessions[sid] = state
+    sessions.move_to_end(sid)
+    while len(sessions) > MAX_SESSIONS:
+        sessions.popitem(last=False)
+    return state
 
 
 class AuthRequest(BaseModel):
@@ -54,7 +64,7 @@ async def health() -> dict[str, str]:
 @app.post("/auth")
 async def auth(req: AuthRequest) -> dict[str, Any]:
     sid = req.session_id or str(uuid.uuid4())
-    sessions[sid] = {"history": [], "depth": 0, "user": req.username}
+    _touch(sid, {"history": [], "depth": 0, "user": req.username})
     await emit(
         {
             "session_id": sid,
@@ -75,7 +85,7 @@ async def auth(req: AuthRequest) -> dict[str, Any]:
 
 @app.post("/exec")
 async def exec_cmd(req: CommandRequest) -> dict[str, Any]:
-    state = sessions.setdefault(req.session_id, {"history": [], "depth": 0, "user": "deploy"})
+    state = _touch(req.session_id, sessions.get(req.session_id) or {"history": [], "depth": 0, "user": "deploy"})
     state["depth"] += 1
     t0 = time.time()
     async with httpx.AsyncClient(timeout=10.0) as client:

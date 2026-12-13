@@ -18,7 +18,7 @@ Lab for adaptive honeypots and attacker-session analysis. Isolated defensive lab
 | **AnomalyDetector** | Isolation Forest session scoring |
 | **ActorClassifier** | Experimental HUMAN / SCRIPTED / LLM_AGENT / UNKNOWN likelihoods |
 | **Experiment Framework** | Safe deception artifact A/B measurement |
-| **Analytics API** | FastAPI REST surface; rate limits and optional ingest token |
+| **Analytics API** | FastAPI REST surface; rate limits and required ingest token |
 | **Dashboard** | Next.js analytics UI |
 | **Simulated Actors** | Allowlisted lab-only scripted / LLM research agents |
 
@@ -61,7 +61,7 @@ SIMULATED ACTORS (Human | Scripted | LLM Agent)
 
 **Trust boundaries**
 1. Host OS ↔ Docker bridge (honeypots never get host mounts / privileged / host network)
-2. Honeypot network ↔ Backend (honeypots POST ingest; optional `x-ingest-token`)
+2. Honeypot network ↔ Backend (honeypots POST ingest; required `x-ingest-token`)
 3. Attacker input ↔ LLM system prompt (never concatenate untrusted text into privileged instructions)
 4. LLM output ↔ honeypot response (structured validation before expose)
 

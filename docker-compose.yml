@@ -29,7 +29,7 @@ services:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-honeymind}:${POSTGRES_PASSWORD:-honeymind_lab_only_change_me}@postgres:5432/${POSTGRES_DB:-honeymind}
       DATABASE_URL_SYNC: postgresql://${POSTGRES_USER:-honeymind}:${POSTGRES_PASSWORD:-honeymind_lab_only_change_me}@postgres:5432/${POSTGRES_DB:-honeymind}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -71,7 +71,7 @@ services:
       dockerfile: Dockerfile
     environment:
       BACKEND_INGEST_URL: http://backend:8000/ingest/events
-      INGEST_TOKEN: ${INGEST_TOKEN:-}
+      INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: ssh
       DECEPTION_MODE: adaptive
     ports:
@@ -102,7 +102,7 @@ services:
       dockerfile: Dockerfile
     environment:
       BACKEND_INGEST_URL: http://backend:8000/ingest/events
-      INGEST_TOKEN: ${INGEST_TOKEN:-}
+      INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: http
       DECEPTION_MODE: adaptive
     ports:
@@ -133,7 +133,7 @@ services:
       dockerfile: Dockerfile
     environment:
       BACKEND_INGEST_URL: http://backend:8000/ingest/events
-      INGEST_TOKEN: ${INGEST_TOKEN:-}
+      INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: api
       DECEPTION_MODE: adaptive
     ports:

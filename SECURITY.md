@@ -12,7 +12,7 @@ In scope:
 
 - Ways for a honeypot, actor, or the deception engine to reach hosts outside the lab network.
 - Bypasses of the actor allowlist or the containment checks on `docker-compose.yml`.
-- Unauthenticated writes to the ingest API when `INGEST_TOKEN` is set.
+- Unauthenticated writes to the ingest API.
 - Prompt injection that changes engine behavior beyond the synthetic environment.
 - Real secrets, hosts, or personal data in the repository.
 
