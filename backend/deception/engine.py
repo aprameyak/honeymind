@@ -66,8 +66,7 @@ class DeceptionEngine:
             artifacts.extend(arts)
             return DeceptionResult(response, "deterministic", strategy, artifacts, env)
 
-        # Optional LLM path — only for unrecognized interactive commands.
-        if strategy.startswith("llm") and not isinstance(self.llm, NullLLMProvider):
+        if not isinstance(self.llm, NullLLMProvider):
             generated = self._llm_generate(sanitized, env, history or [])
             if generated:
                 validated = self._validate_llm_output(generated, env)

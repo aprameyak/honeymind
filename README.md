@@ -38,7 +38,8 @@ Results appear on the dashboard and through `GET /sessions`, `GET /analytics/clu
 
 ## Features
 
-- Three decoy services in `honeypots/`: an HTTP-emulated SSH shell, an HTTP portal, and a fake internal REST API, all serving a fictional company ("Nectar Analytics") with synthetic credentials and hosts.
+- Decoy services in `honeypots/`: an HTTP-emulated SSH shell, an HTTP portal, a fake internal REST API, and a synthetic database service, all serving a fictional company ("Nectar Analytics") with synthetic credentials and hosts.
+- Optional Kafka publishing stays off unless `KAFKA_ENABLED` is true. Local runs keep the HTTP ingest path. Cluster manifests live in `infrastructure/k8s/honeymind.yaml`.
 - Session analysis in `backend/ml/`: 12 behavioral features per session, a hybrid vector (hash embedding plus normalized features), scikit-learn DBSCAN clustering with a PCA 2D projection, and scikit-learn IsolationForest anomaly scores with per-feature contributions.
 - Actor classification (HUMAN, SCRIPTED_AUTOMATION, SIMULATED_LLM_AGENT, UNKNOWN) using hand-written timing and behavior rules, with the triggered signals stored as evidence.
 - A deception policy and deterministic response engine that decide which synthetic artifacts (fake configs, trap notes, inventory files) a session is shown. Rule-based by default; set `DECEPTION_POLICY_MODE=qlearning` for an epsilon-greedy learner over the same strategies, persisted to the file named by `QTABLE_PATH` (a JSON table created at runtime, on the `qlearning_data` volume in compose). The rule-based policy stays in place as the fallback and as a baseline to compare the learned one against.
