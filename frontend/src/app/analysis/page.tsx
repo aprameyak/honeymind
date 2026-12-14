@@ -11,6 +11,7 @@ export default function AnalysisPage() {
   const [sessionsLoading, setSessionsLoading] = useState(true);
   const [analysisLoading, setAnalysisLoading] = useState(false);
   const [analysisError, setAnalysisError] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     api.sessions()
@@ -28,13 +29,19 @@ export default function AnalysisPage() {
     setAnalysisError(false);
     setSummary(null);
     api.analysis(selected)
-      .then(setSummary)
+      .then((data) => {
+        if (!data || !data.summary) {
+          setSummary(null);
+          return;
+        }
+        setSummary(data);
+      })
       .catch(() => {
         setSummary(null);
         setAnalysisError(true);
       })
       .finally(() => setAnalysisLoading(false));
-  }, [selected]);
+  }, [selected, reload]);
 
   return (
     <div className="space-y-4">
@@ -67,6 +74,15 @@ export default function AnalysisPage() {
         <section className="border border-warn/40 bg-panel/60 p-5 text-sm text-warn">
           Couldn&apos;t load the analysis for this session. Check the container logs, or try running{" "}
           <code className="font-mono">POST /analysis/recompute</code> and refresh.
+          <div className="mt-3">
+            <button
+              type="button"
+              className="text-accent underline"
+              onClick={() => setReload((n) => n + 1)}
+            >
+              Try again
+            </button>
+          </div>
         </section>
       )}
       {selected && !analysisLoading && !analysisError && !summary && (
@@ -76,6 +92,13 @@ export default function AnalysisPage() {
             Run <code className="font-mono">POST /analysis/recompute</code> for the session or check the container
             logs, then refresh this page.
           </p>
+          <button
+            type="button"
+            className="text-accent underline"
+            onClick={() => setReload((n) => n + 1)}
+          >
+            Check again
+          </button>
         </section>
       )}
       {summary && (
