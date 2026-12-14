@@ -6,14 +6,48 @@ import { api, SessionRow } from "@/lib/api";
 
 export default function SessionsPage() {
   const [sessions, setSessions] = useState<SessionRow[]>([]);
+  const [service, setService] = useState("all");
 
   useEffect(() => {
     api.sessions().then(setSessions).catch(() => undefined);
   }, []);
 
+  const services = Array.from(new Set(sessions.map((s) => s.service).filter(Boolean))).sort();
+  const visible = service === "all" ? sessions : sessions.filter((s) => s.service === service);
+
   return (
     <div className="space-y-4">
       <h1 className="text-3xl font-semibold">Session Explorer</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="text-sm text-mute" htmlFor="service-filter">
+          Service
+        </label>
+        <select
+          id="service-filter"
+          className="bg-panel border border-line px-3 py-2 font-mono text-sm"
+          value={service}
+          onChange={(e) => setService(e.target.value)}
+        >
+          <option value="all">All Services</option>
+          {services.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+        {service !== "all" && (
+          <button
+            type="button"
+            className="text-sm text-accent underline"
+            onClick={() => setService("all")}
+          >
+            Reset
+          </button>
+        )}
+        <span className="text-xs text-mute font-mono">
+          {visible.length} of {sessions.length}
+        </span>
+      </div>
       <div className="border border-line overflow-x-auto">
         <table className="w-full text-sm min-w-[900px]">
           <thead className="bg-panel text-mute text-left">
@@ -26,7 +60,7 @@ export default function SessionsPage() {
             </tr>
           </thead>
           <tbody>
-            {sessions.map((s) => {
+            {visible.map((s) => {
               const start = new Date(s.started_at).getTime();
               const end = s.ended_at ? new Date(s.ended_at).getTime() : start;
               const dur = Math.max(0, Math.round((end - start) / 1000));
