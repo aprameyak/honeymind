@@ -29,4 +29,14 @@ curl -s http://localhost:8000/analytics/clusters     # DBSCAN cluster assignment
 curl -s http://localhost:8000/analytics/anomalies    # IsolationForest anomaly scores
 ```
 
+To inspect one recorded session, take an `id` from the list and request its detail and events:
+
+```bash
+curl -s http://localhost:8000/sessions/<id>
+curl -s http://localhost:8000/sessions/<id>/events
+curl -s http://localhost:8000/sessions/<id>/analysis
+```
+
+The dashboard session explorer at http://localhost:3000/sessions shows the same rows, including the service name, event count, and experimental classification.
+
 Sessions come from the three decoy services in `honeypots/` (SSH emulator on `2222`, HTTP portal on `8080`, fake internal REST API on `8081`). The analysis itself lives in `backend/ml/` and is documented in the repository README ("Features" and "Configuration, tests, and evaluation").
