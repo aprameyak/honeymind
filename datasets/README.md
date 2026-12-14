@@ -3,7 +3,7 @@
 This directory holds the artifacts the lab produces while honeymind runs:
 
 - **Raw session datasets** — simulated actor traffic (scripted scanners, recon bots, and human-simulated sessions) is persisted by the backend. Inspect them through the API rather than files: `GET /sessions` lists sessions, and the analysis endpoints below summarize them.
-- **`evaluation_report.json`** — written by the offline evaluation script in `backend/ml/evaluation/` after comparing static vs adaptive engagement and scoring the classifier.
+- **`datasets/evaluation_report.json`** — written by `scripts/run_evaluation.py`, using metrics from `backend/experiments/evaluation.py`, after comparing static vs adaptive engagement and scoring the classifier. The fixture score uses the hand-written sessions only. The generated score uses a larger labeled set and reports the test split.
 
 ## How the data gets here
 
@@ -39,4 +39,4 @@ curl -s http://localhost:8000/sessions/<id>/analysis
 
 The dashboard session explorer at http://localhost:3000/sessions shows the same rows, including the service name, event count, and experimental classification.
 
-Sessions come from the three decoy services in `honeypots/` (SSH emulator on `2222`, HTTP portal on `8080`, fake internal REST API on `8081`). The analysis itself lives in `backend/ml/` and is documented in the repository README ("Features" and "Configuration, tests, and evaluation").
+Sessions come from the three decoy services in `honeypots/` (SSH emulator on `2222`, HTTP portal on `8080`, fake internal REST API on `8081`). The analysis itself lives in `backend/ml/`, matching the repository README. Offline metrics live in `backend/experiments/evaluation.py`.
