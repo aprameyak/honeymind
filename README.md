@@ -41,7 +41,7 @@ Results appear on the dashboard and through `GET /sessions`, `GET /analytics/clu
 - Three decoy services in `honeypots/`: an HTTP-emulated SSH shell, an HTTP portal, and a fake internal REST API, all serving a fictional company ("Nectar Analytics") with synthetic credentials and hosts.
 - Session analysis in `backend/ml/`: 12 behavioral features per session, a hybrid vector (hash embedding plus normalized features), scikit-learn DBSCAN clustering with a PCA 2D projection, and scikit-learn IsolationForest anomaly scores with per-feature contributions.
 - Actor classification (HUMAN, SCRIPTED_AUTOMATION, SIMULATED_LLM_AGENT, UNKNOWN) using hand-written timing and behavior rules, with the triggered signals stored as evidence.
-- A deception policy and deterministic response engine that decide which synthetic artifacts (fake configs, trap notes, inventory files) a session is shown. Rule-based by default; set `DECEPTION_POLICY_MODE=qlearning` for an epsilon-greedy learner over the same strategies, persisted to `QTABLE_PATH` (`./data/qlearning_qtable.json` by default, on the `qlearning_data` volume in compose). The rule-based policy stays in place as the fallback and as a baseline to compare the learned one against.
+- A deception policy and deterministic response engine that decide which synthetic artifacts (fake configs, trap notes, inventory files) a session is shown. Rule-based by default; set `DECEPTION_POLICY_MODE=qlearning` for an epsilon-greedy learner over the same strategies, persisted to the file named by `QTABLE_PATH` (a JSON table created at runtime, on the `qlearning_data` volume in compose). The rule-based policy stays in place as the fallback and as a baseline to compare the learned one against.
 - Simulated actors in `actors/` that generate labeled traffic and refuse to contact any host outside a lab allowlist.
 - An offline evaluation script that compares static vs adaptive engagement, scores the classifier with precision/recall/F1, and compares behavioral, embedding, and hybrid representations.
 
@@ -66,7 +66,7 @@ pip install -r backend/requirements.txt
 PYTHONPATH=backend:tests:. pytest tests/ -q
 ```
 
-The offline evaluation runs on the fixture sessions in `tests/fixtures/sessions.py` and writes `datasets/evaluation_report.json`:
+The offline evaluation scores the hand-written fixture sessions in `tests/fixtures/sessions.py`. That fixture set is fixtures only. The same run also scores a larger generated set on a held-out test split and writes `datasets/evaluation_report.json`:
 
 ```bash
 python scripts/run_evaluation.py

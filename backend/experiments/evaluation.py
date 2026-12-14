@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import random
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -37,14 +39,55 @@ def engagement_metrics(events: list[dict[str, Any]]) -> dict[str, float]:
     }
 
 
-def compare_static_vs_adaptive(static_sessions: list[list[dict]], adaptive_sessions: list[list[dict]]) -> dict[str, Any]:
+def _std(values: list[float]) -> float:
+    if len(values) < 2:
+        return 0.0
+    return float(np.std(values, ddof=1))
+
+
+def permutation_pvalue(left: list[float], right: list[float], rounds: int = 400, seed: int = 42) -> float:
+    if not left or not right:
+        return 1.0
+    observed = abs(float(np.mean(left)) - float(np.mean(right)))
+    pooled = np.array(left + right, dtype=float)
+    split = len(left)
+    rng = np.random.default_rng(seed)
+    hits = 0
+    for _ in range(rounds):
+        shuffled = pooled.copy()
+        rng.shuffle(shuffled)
+        diff = abs(float(shuffled[:split].mean()) - float(shuffled[split:].mean()))
+        if diff >= observed - 1e-12:
+            hits += 1
+    return (hits + 1) / (rounds + 1)
+
+
+def compare_static_vs_adaptive(
+    static_sessions: list[list[dict]],
+    adaptive_sessions: list[list[dict]],
+    seed: int = 42,
+) -> dict[str, Any]:
     def avg(metric_rows: list[dict[str, float]]) -> dict[str, float]:
         keys = metric_rows[0].keys()
         return {k: float(np.mean([m[k] for m in metric_rows])) for k in keys}
 
+    def stds(metric_rows: list[dict[str, float]]) -> dict[str, float]:
+        keys = metric_rows[0].keys()
+        return {k: _std([m[k] for m in metric_rows]) for k in keys}
+
     static_m = [engagement_metrics(s) for s in static_sessions]
     adaptive_m = [engagement_metrics(s) for s in adaptive_sessions]
-    return {"static": avg(static_m), "adaptive": avg(adaptive_m)}
+    static_duration = [m["session_duration"] for m in static_m]
+    adaptive_duration = [m["session_duration"] for m in adaptive_m]
+    return {
+        "static": avg(static_m),
+        "adaptive": avg(adaptive_m),
+        "static_n": len(static_m),
+        "adaptive_n": len(adaptive_m),
+        "static_std": stds(static_m),
+        "adaptive_std": stds(adaptive_m),
+        "duration_permutation_p": permutation_pvalue(static_duration, adaptive_duration, seed=seed),
+    }
 
 
 def evaluate_actor_classification(labeled: list[tuple[str, list[dict[str, Any]]]]) -> dict[str, Any]:
@@ -108,6 +151,54 @@ def hybrid_vs_single(sessions: list[tuple[str, list[dict[str, Any]]]]) -> dict[s
         "embedding_separation": silhouette_like(np.array(vectors_e)),
         "hybrid_separation": silhouette_like(np.array(vectors_h)),
     }
+
+
+def split_by_session_id(rows: list[dict[str, Any]], test_fraction: float = 0.3) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    train: list[dict[str, Any]] = []
+    test: list[dict[str, Any]] = []
+    for row in rows:
+        digest = hashlib.sha256(str(row["id"]).encode()).hexdigest()
+        bucket = int(digest[:8], 16) / 0xFFFFFFFF
+        if bucket < test_fraction:
+            test.append(row)
+        else:
+            train.append(row)
+    if not test and rows:
+        test = rows[-1:]
+        train = rows[:-1]
+    return train, test
+
+
+def bootstrap_macro_f1(
+    labeled: list[tuple[str, list[dict[str, Any]]]],
+    rounds: int = 200,
+    seed: int = 42,
+) -> dict[str, float]:
+    if not labeled:
+        return {"low": 0.0, "high": 0.0, "rounds": float(rounds)}
+    rng = random.Random(seed)
+    scores = []
+    size = len(labeled)
+    for _ in range(rounds):
+        sample = [labeled[rng.randrange(size)] for _ in range(size)]
+        scores.append(evaluate_actor_classification(sample)["f1_macro"])
+    scores.sort()
+    low = scores[int(0.025 * (rounds - 1))]
+    high = scores[int(0.975 * (rounds - 1))]
+    return {"low": float(low), "high": float(high), "rounds": float(rounds)}
+
+
+def evaluate_generated_classification(rows: list[dict[str, Any]], seed: int = 42) -> dict[str, Any]:
+    train, test = split_by_session_id(rows)
+    labeled = [(row["label"], row["events"]) for row in test]
+    metrics = evaluate_actor_classification(labeled)
+    metrics["sessions_per_class"] = dict(Counter(row["label"] for row in test))
+    metrics["train_sessions"] = len(train)
+    metrics["test_sessions"] = len(test)
+    metrics["generated_sessions"] = len(rows)
+    metrics["f1_macro_ci"] = bootstrap_macro_f1(labeled, seed=seed)
+    metrics["fixture_only"] = False
+    return metrics
 
 
 def write_report(path: Path, payload: dict[str, Any]) -> None:
