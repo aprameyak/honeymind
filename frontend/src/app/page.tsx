@@ -30,14 +30,14 @@ function truncateLabel(name: string): string {
 function ChartTooltip({ active, payload, label }: TooltipProps<number, string>) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="border border-line bg-panel px-3 py-2 text-xs text-slate-100 shadow-lg">
-      {label != null && <div className="mb-1 text-mute">{label}</div>}
+    <div className="max-w-[18rem] border border-line bg-panel px-3 py-2 text-xs text-slate-100 shadow-lg">
+      {label != null && <div className="mb-1 max-w-[16rem] break-words text-mute">{String(label)}</div>}
       {payload.map((entry, index) => (
         <div key={index} className="flex items-center gap-2">
           {entry.color && (
             <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
           )}
-          <span>
+          <span className="break-words">
             {entry.name ? `${entry.name}: ` : ""}
             {typeof entry.value === "number" ? entry.value.toLocaleString() : entry.value}
           </span>
@@ -147,7 +147,7 @@ export default function OverviewPage() {
           <ResponsiveContainer width="100%" height="85%">
             <BarChart data={actors}>
               <CartesianGrid stroke="#243049" strokeDasharray="3 3" />
-              <XAxis dataKey="name" stroke="#8b9bb4" tick={{ fontSize: 10 }} tickFormatter={truncateLabel} height={48} />
+              <XAxis dataKey="name" stroke="#8b9bb4" tick={{ fontSize: 10 }} tickFormatter={truncateLabel} interval={0} angle={-20} textAnchor="end" height={56} />
               <YAxis stroke="#8b9bb4" allowDecimals={false} />
               <Tooltip content={<ChartTooltip />} />
               <Bar dataKey="value" fill="#508cff" />
