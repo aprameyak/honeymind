@@ -160,6 +160,58 @@ services:
           memory: 256M
           pids: 64
 
+  honeypot-db:
+    build:
+      context: ./honeypots/db
+      dockerfile: Dockerfile
+    environment:
+      BACKEND_INGEST_URL: http://backend:8000/ingest/events
+      INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
+      HONEYPOT_SERVICE: db
+      DECEPTION_MODE: adaptive
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      - backend
+    networks:
+      honeypot_net:
+        aliases:
+          - honeypot-db
+    read_only: true
+    tmpfs:
+      - /tmp:size=32M,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+          pids: 64
+
+  kafka:
+    image: apache/kafka:3.8.0
+    profiles:
+      - kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - backend_net
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
   actors:
     build:
       context: .

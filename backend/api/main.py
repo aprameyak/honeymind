@@ -73,7 +73,12 @@ def _require_ingest_token(request: Request) -> None:
         raise HTTPException(status_code=401, detail="invalid ingest token")
 
 _rate_buckets: dict[str, deque] = defaultdict(deque)
-deception_engine = DeceptionEngine()
+from deception.llm import build_llm_provider
+from events.bus import publish_event, publish_policy
+
+deception_engine = DeceptionEngine(
+    build_llm_provider(settings.llm_provider, settings.llm_api_key, settings.llm_model, settings.llm_base_url)
+)
 deception_policy = build_deception_policy(settings.deception_policy_mode, settings.qtable_path)
 
 
@@ -107,6 +112,7 @@ async def ingest_event(request: Request, payload: EventIngest, db: AsyncSession 
     _require_ingest_token(request)
     svc = TelemetryService(db)
     session, event = await svc.ingest(payload)
+    publish_event({"session_id": str(session.id), "action": event.action[:80], "service": payload.service})
     logger.info("event_ingested", extra={"session_id": str(session.id), "action": event.action[:80]})
     return {"session_id": str(session.id), "event_id": str(event.id)}
 
@@ -132,6 +138,7 @@ async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(ge
         if path not in env.exposed_artifacts:
             env.exposed_artifacts.append(path)
 
+    publish_policy({"session_id": str(session_id), "strategy": decision.strategy})
     result = deception_engine.generate_response(
         session_id=str(session_id),
         command=req.command,
