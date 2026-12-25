@@ -16,12 +16,14 @@ DEFAULT_ALLOWLIST = {
 
 
 def get_allowlist() -> set[str]:
+    """Default lab hosts plus any comma-separated names in the ALLOWLIST env var."""
     raw = os.getenv("ALLOWLIST", "")
     extra = {x.strip() for x in raw.split(",") if x.strip()}
     return DEFAULT_ALLOWLIST | extra
 
 
 def assert_allowed(url_or_host: str) -> None:
+    """Raise PermissionError unless the URL or hostname is on the allowlist."""
     host = url_or_host
     if "://" in url_or_host:
         host = urlparse(url_or_host).hostname or ""
