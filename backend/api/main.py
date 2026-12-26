@@ -8,7 +8,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import ORJSONResponse
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -54,7 +54,7 @@ except Exception:
 logger.handlers = [handler]
 logger.setLevel(logging.INFO)
 
-app = FastAPI(title="HoneyMind API", version="1.0.0", default_response_class=ORJSONResponse)
+app = FastAPI(title="HoneyMind API", version="1.0.0")
 
 _cors = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
 app.add_middleware(
@@ -87,7 +87,7 @@ async def containment_middleware(request: Request, call_next):
     # Request size limit — reduces DoS via oversized attacker payloads.
     cl = request.headers.get("content-length")
     if cl and int(cl) > settings.max_request_bytes:
-        return ORJSONResponse({"detail": "request too large"}, status_code=413)
+        return JSONResponse({"detail": "request too large"}, status_code=413)
 
     client = request.client.host if request.client else "unknown"
     now = time.time()
@@ -95,7 +95,7 @@ async def containment_middleware(request: Request, call_next):
     while bucket and now - bucket[0] > 60:
         bucket.popleft()
     if len(bucket) >= settings.rate_limit_per_minute:
-        return ORJSONResponse({"detail": "rate limit exceeded"}, status_code=429)
+        return JSONResponse({"detail": "rate limit exceeded"}, status_code=429)
     bucket.append(now)
 
     response: Response = await call_next(request)

@@ -17,14 +17,9 @@ import {
 } from "recharts";
 import type { TooltipProps } from "recharts";
 import { api, Overview } from "@/lib/api";
+import { truncateLabel } from "@/lib/format";
 
 const COLORS = ["#3ecf8e", "#508cff", "#f0b429", "#ef5f5f", "#a78bfa"];
-
-const MAX_AXIS_LABEL = 14;
-
-function truncateLabel(name: string): string {
-  return name.length > MAX_AXIS_LABEL ? `${name.slice(0, MAX_AXIS_LABEL - 1)}…` : name;
-}
 
 /** Shared chart tooltip styled with the project theme tokens (bg-panel, border-line). */
 function ChartTooltip({ active, payload, label }: TooltipProps<number, string>) {
