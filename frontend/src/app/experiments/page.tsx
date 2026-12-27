@@ -26,9 +26,14 @@ export default function ExperimentsPage() {
               </span>
             </div>
             <p className="text-sm mt-2 text-slate-300">{e.description}</p>
-            <pre className="mt-3 text-xs font-mono text-mute overflow-x-auto">
-              {JSON.stringify({ expected: e.expected_observations, artifact: e.config }, null, 2)}
-            </pre>
+            <dl className="mt-3 grid grid-cols-[8rem_1fr] gap-y-1 text-xs font-mono">
+              {Object.entries({ ...e.config, ...e.expected_observations }).map(([key, value]) => (
+                <div key={key} className="contents">
+                  <dt className="text-mute">{key.replaceAll("_", " ")}</dt>
+                  <dd className="text-slate-300 break-all">{String(value).replaceAll("_", " ")}</dd>
+                </div>
+              ))}
+            </dl>
           </article>
         ))}
       </div>

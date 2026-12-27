@@ -329,7 +329,7 @@ class AnalysisService:
                 row = Experiment(
                     id=uuid.UUID(exp.experiment_id) if len(exp.experiment_id) == 36 else uuid.uuid4(),
                     name=exp.name,
-                    description=f"Deception experiment: {exp.name}",
+                    description=f"Watches who opens {exp.artifact['path']} and what they do next.",
                     enabled=exp.enabled,
                     expected_observations=exp.expected_observations,
                     config=exp.artifact,
