@@ -28,7 +28,7 @@ def _session(policy: QLearningPolicy, name: str, rng: random.Random, lure: str, 
         action = policy.select(name, {"source": source}, {"session_depth": depth, "deception_interaction_count": hits}).strategy
         if rng.random() < (0.6 if action == lure else 0.05):
             hits += 1
-    policy.finalize_session(name)
+    policy.finalize_session(name, final_hits=hits)
     return hits
 
 
