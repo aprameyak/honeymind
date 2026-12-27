@@ -1,0 +1,22 @@
+{
+  "sessions": {
+    "qwen3.5": 8,
+    "llama3.2": 16
+  },
+  "results": {
+    "test_on_qwen3.5": {
+      "rules_recall": 0.0,
+      "generated_only_recall": 0.0625,
+      "generated_only_generated_human_false_positives": 0.0,
+      "plus_llama3.2_recall": 0.725,
+      "plus_llama3.2_generated_human_false_positives": 0.0
+    },
+    "test_on_llama3.2": {
+      "rules_recall": 0.0,
+      "generated_only_recall": 0.0,
+      "generated_only_generated_human_false_positives": 0.0,
+      "plus_qwen3.5_recall": 0.8375,
+      "plus_qwen3.5_generated_human_false_positives": 0.0
+    }
+  }
+}

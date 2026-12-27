@@ -72,9 +72,11 @@ async def main() -> None:
         semantic = [normalize_action(e["action"], e["action_type"]) for e in events]
         row["rules_label"] = ActorClassifier().classify(extract_features(events), semantic).label
         row["learned_label"] = str(label)
+        row["events"] = [{**e, "timestamp": (e["timestamp"] - events[0]["timestamp"]).total_seconds()} for e in events]
     means = {k: statistics.mean(r[k] for r in rows) for k in ("commands", "unique_commands", "seconds", "decoy_hits")}
-    out = ROOT / "datasets" / f"live_trials_{mode}.json"
-    out.write_text(json.dumps({"mode": mode, "sessions": rows, "means": means}, indent=2) + "\n")
+    model = (os.getenv("LLM_MODEL") or "qwen3.5:9b").split(":")[0]
+    out = ROOT / "datasets" / f"live_trials_{model}_{mode}.json"
+    out.write_text(json.dumps({"mode": mode, "model": model, "sessions": rows, "means": means}, indent=2) + "\n")
     print(mode, json.dumps(means), [r["rules_label"] for r in rows], [r["learned_label"] for r in rows])
 
 
