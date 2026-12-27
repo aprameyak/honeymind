@@ -1,0 +1,75 @@
+{
+  "seeds": 10,
+  "summary": {
+    "rules_clean": {
+      "mean": 0.7148580586080586,
+      "std": 0.0
+    },
+    "rules_evasive": {
+      "mean": 0.16691253324262478,
+      "std": 0.004074160178823858
+    },
+    "learned_clean": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "learned_evasive": {
+      "mean": 0.9508659096238233,
+      "std": 0.13967762634926706
+    },
+    "adversarially_trained_clean": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "adversarially_trained_evasive": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "label_poisoned_clean": {
+      "mean": 0.7711071657033466,
+      "std": 0.03441008516220075
+    },
+    "rules_ms_per_session": {
+      "mean": 0.01885769392053286,
+      "std": 0.0003674895984457935
+    },
+    "learned_ms_per_session": {
+      "mean": 0.021966222751264773,
+      "std": 0.00040473753421066655
+    },
+    "anomaly_flag_rate_clean": {
+      "mean": 0.8,
+      "std": 0.42163702135578396
+    },
+    "anomaly_flag_rate_poisoned": {
+      "mean": 0.21600000000000003,
+      "std": 0.07351492667781451
+    },
+    "tamper_recall": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "tamper_false_positives": {
+      "mean": 0.0,
+      "std": 0.0
+    }
+  },
+  "comparisons": {
+    "learned_evasive_vs_rules_evasive": {
+      "mean_difference": 0.7839533763811987,
+      "wilcoxon_p": 0.001953125
+    },
+    "adversarially_trained_evasive_vs_learned_evasive": {
+      "mean_difference": 0.049134090376176595,
+      "wilcoxon_p": 0.5
+    },
+    "label_poisoned_clean_vs_learned_clean": {
+      "mean_difference": -0.22889283429665336,
+      "wilcoxon_p": 0.001953125
+    },
+    "anomaly_flag_rate_poisoned_vs_anomaly_flag_rate_clean": {
+      "mean_difference": -0.584,
+      "wilcoxon_p": 0.0078125
+    }
+  }
+}

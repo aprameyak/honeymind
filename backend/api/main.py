@@ -15,9 +15,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from config import settings
+from ml.embeddings.service import build_embedding_provider
+from ml.security.integrity import find_tampered
 from ml.features.extractor import extract_features, normalize_action
 from models.database import get_db
 from models.db import (
+    SessionFeatures,
+    SessionEmbedding,
     Session,
     Event,
     Cluster,
@@ -175,6 +179,21 @@ async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(ge
         artifacts_exposed=result.artifacts_exposed or decision.expose_artifacts,
         environment_facts=result.environment.facts,
     )
+
+
+@app.get("/analysis/embedding-integrity")
+async def embedding_integrity(db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+    rows = (
+        await db.execute(
+            select(SessionEmbedding, SessionFeatures.session_summary).join(
+                SessionFeatures, SessionFeatures.session_id == SessionEmbedding.session_id
+            )
+        )
+    ).all()
+    provider = build_embedding_provider(settings.embedding_model, settings.llm_base_url, settings.llm_api_key)
+    current = [(str(e.session_id), text, e.vector) for e, text in rows if e.model_name == provider.model_name]
+    tampered = await asyncio.to_thread(find_tampered, current, provider)
+    return {"checked": len(current), "skipped_other_model": len(rows) - len(current), "tampered": tampered}
 
 
 @app.get("/sessions", response_model=list[SessionOut])
