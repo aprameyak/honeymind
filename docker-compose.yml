@@ -223,6 +223,10 @@ services:
       API_URL: http://honeypot-api:8081
       BACKEND_URL: http://backend:8000
       ALLOWLIST: honeypot-ssh,honeypot-http,honeypot-api,backend
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-}
     depends_on:
       - honeypot-ssh
       - honeypot-http
