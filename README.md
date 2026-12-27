@@ -60,6 +60,16 @@ EMBEDDING_MODEL=nomic-embed-text
 
 Neural embeddings are optional and did not improve class separation on the generated sessions (silhouette-style score 0.762 with `nomic-embed-text`, 0.766 with hashing; see `scripts/compare_embeddings.py`). The session summaries are templated, which leaves a model little to add.
 
+## Model-driven attacker
+
+`actors/llm/llm_agent.py` lets a model explore the SSH decoy, choosing each command from the output so far. It only sends text to allowlisted lab hosts and runs nothing locally.
+
+```bash
+docker compose --profile actors run actors python -m actors.llm.llm_agent
+```
+
+`actors/llm/research_agent.py` remains the scripted, repeatable baseline.
+
 ## Tech stack
 
 - Backend: Python 3.12, FastAPI, SQLAlchemy (async), Alembic, PostgreSQL 16
