@@ -6,28 +6,28 @@ Lab for adaptive honeypots and attacker-session analysis. Isolated defensive lab
 
 | Component | Responsibility |
 |-----------|----------------|
-| **Honeypot Layer** | Contained decoy services (SSH emulator, HTTP decoy, fake REST API); published lab ports |
+| **Honeypot Layer** | Contained decoy services (SSH over HTTP and over the SSH protocol, web portal, fake REST API, synthetic database) |\n| **SharedActorState** | What each client address did, so decoys respond as one environment (in memory) |\n| **Quarantine** | Keeps injection attempts and floods of near-identical sessions out of model training |\n| **Integrity check** | Re-embeds session summaries to find altered vectors |
 | **Event Pipeline** | Normalizes raw interactions into typed telemetry events |
 | **Session Engine** | Groups events into sessions; builds semantic action sequences and summaries |
 | **EnvironmentState** | Maintains coherent fictional company/network world state |
 | **DeceptionEngine** | Deterministic + optional LLM synthetic responses with strict validation |
 | **DeceptionPolicy** | Rule-based adaptive strategy selection (default; also the Q-learning fallback and baseline) |
 | **QLearningPolicy** | Epsilon-greedy learner over the same strategies, JSON-persisted Q-table (`DECEPTION_POLICY_MODE=qlearning`) |
-| **EmbeddingService** | Pluggable local embeddings for actions and sessions |
+| **EmbeddingService** | Feature hashing, or a neural model behind an OpenAI-compatible endpoint |
 | **FeatureService** | Behavioral numerical feature vectors |
 | **ClusteringService** | DBSCAN (optional HDBSCAN) unsupervised grouping |
 | **AnomalyDetector** | Isolation Forest session scoring |
-| **ActorClassifier** | Experimental HUMAN / SCRIPTED / LLM_AGENT / UNKNOWN likelihoods |
+| **ActorClassifier** | Handwritten rules, or a random forest (`ACTOR_CLASSIFIER=learned`) |
 | **Experiment Framework** | Safe deception artifact A/B measurement |
 | **Analytics API** | FastAPI REST surface; rate limits and required ingest token |
 | **Dashboard** | Next.js analytics UI |
-| **Simulated Actors** | Allowlisted lab-only scripted / LLM research agents |
+| **Simulated Actors** | Allowlisted scripted actors, and a model-driven attacker |
 
 ```
 SIMULATED ACTORS (Human | Scripted | LLM Agent)
         │
         ▼
- SSH / HTTP / Fake API honeypots
+ SSH / HTTP / API / database honeypots
         │
         ▼
  EVENT PIPELINE ──► SESSION ENGINE ──► Raw + Features + Embeddings
@@ -75,12 +75,12 @@ SIMULATED ACTORS (Human | Scripted | LLM Agent)
 - Synthetic secrets only; env validation rejects real-looking production keys at startup
 - Rate limiting and request body size limits on the analytics API
 - Simulated actors allowlist: `honeypot-ssh`, `honeypot-http`, `honeypot-api`, `backend`, `localhost`, `127.0.0.1`
-- LLM has **no tools** for shell, filesystem, Internet, or cloud APIs
+- LLM has **no tools** for shell, filesystem, Internet, or cloud APIs\n- The SSH protocol port accepts any password but executes nothing, refuses forwarding and SFTP, and is published on localhost only
 
 ## 4. Database Schema
 
 ### sessions
-`id` UUID PK · `service` ENUM(ssh,http,api) · `started_at` · `ended_at` · `actor_label` nullable · `cluster_id` FK nullable · `deception_mode` (static|adaptive) · `metadata` JSONB
+`id` UUID PK · `service` (ssh, http, api, db) · `started_at` · `ended_at` · `actor_label` nullable · `cluster_id` FK nullable · `deception_mode` (static|adaptive) · `metadata` JSONB
 
 ### events
 `id` UUID PK · `session_id` FK · `timestamp` · `service` · `action_type` · `action` TEXT · `response_type` · `response_preview` · `latency_ms` · `session_depth` INT · `metadata` JSONB
@@ -118,7 +118,7 @@ SIMULATED ACTORS (Human | Scripted | LLM Agent)
 {
   "session_id": "uuid",
   "timestamp": "ISO-8601",
-  "service": "ssh|http|api",
+  "service": "ssh|http|api|db",
   "action_type": "auth|command|http_request|api_call|artifact_access",
   "action": "string",
   "response_type": "deterministic|generated|static|error",
@@ -151,7 +151,7 @@ Hybrid representation = `normalize(behavioral_vector) ⊕ session_embedding[:k]`
 
 ## 7. MVP Acceptance Criteria
 
-1. `docker compose up` starts Postgres, backend, frontend, three honeypots
+1. `docker compose up` starts Postgres, backend, frontend, four honeypots
 2. Simulated actors generate labeled sessions into the DB
 3. Dashboard shows overview, live sessions, session explorer, clusters, anomalies, experiments
 4. `POST /analysis/recompute` runs features + embeddings + DBSCAN + Isolation Forest
@@ -178,7 +178,7 @@ honeymind/
 │   ├── deception/
 │   ├── experiments/
 │   └── alembic/
-├── honeypots/{ssh,http,api}/
+├── honeypots/{ssh,http,api,db}/
 ├── actors/{scripted,llm}/
 ├── infrastructure/
 ├── datasets/

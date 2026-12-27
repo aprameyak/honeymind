@@ -11,6 +11,7 @@ const links = [
   { href: "/anomalies", label: "Anomalies" },
   { href: "/experiments", label: "Experiments" },
   { href: "/analysis", label: "AI Analysis" },
+  { href: "/research", label: "Research" },
 ];
 
 export function Nav() {

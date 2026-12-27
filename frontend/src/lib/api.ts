@@ -94,6 +94,16 @@ export type RecomputeResult = {
   model_run_ids: Record<string, string>;
 };
 
+export type Research = {
+  classifier: string;
+  embedding_model: string;
+  policy: string;
+  responses: Record<string, number>;
+  mean_command_latency_ms: number;
+  quarantined: Record<string, number>;
+  sources: { source: string; services: string[]; actions: number }[];
+};
+
 export const api = {
   /** Fetch aggregate dashboard metrics, time-series counts, and distributions. Throws on HTTP error. */
   overview: (): Promise<Overview> => get<Overview>("/analytics/overview"),
@@ -109,6 +119,8 @@ export const api = {
   clusters: (): Promise<ClusterRow[]> => get<ClusterRow[]>("/analytics/clusters"),
   /** Fetch Isolation Forest anomaly scores and per-feature contributions. Throws on HTTP error. */
   anomalies: (): Promise<AnomalyRow[]> => get<AnomalyRow[]>("/analytics/anomalies"),
+  /** Fetch response mix, latency, quarantine and per-source activity. Throws on HTTP error. */
+  research: (): Promise<Research> => get<Research>("/analytics/research"),
   /** Fetch configured deception experiments and their parameters. Throws on HTTP error. */
   experiments: (): Promise<ExperimentRow[]> => get<ExperimentRow[]>("/experiments"),
   /** Trigger backend feature extraction, clustering, and anomaly recomputation. Throws on HTTP error. */

@@ -187,6 +187,28 @@ async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(ge
     )
 
 
+@app.get("/analytics/research")
+async def research(db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+    rows = (await db.execute(select(Event.response_type, Event.latency_ms).where(Event.action_type == "command"))).all()
+    metadata = (await db.execute(select(Session.metadata_json))).scalars().all()
+    responses: dict[str, int] = defaultdict(int)
+    for response_type, _ in rows:
+        responses[response_type] += 1
+    held: dict[str, int] = defaultdict(int)
+    for item in metadata:
+        if (item or {}).get("quarantine"):
+            held[item["quarantine"]] += 1
+    return {
+        "classifier": settings.actor_classifier,
+        "embedding_model": settings.embedding_model,
+        "policy": settings.deception_policy_mode,
+        "responses": dict(responses),
+        "mean_command_latency_ms": round(sum(ms for _, ms in rows) / len(rows), 1) if rows else 0.0,
+        "quarantined": dict(held),
+        "sources": shared_actors.summary(),
+    }
+
+
 @app.get("/analytics/sources")
 async def sources() -> list[dict[str, Any]]:
     return shared_actors.summary()
