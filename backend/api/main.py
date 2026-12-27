@@ -148,6 +148,7 @@ async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(ge
             "session_depth": req.behavior_hints.get("session_depth", len(req.history)),
             "semantic_actions": [normalize_action(e["action"]) for e in events],
             "deception_mode": req.deception_mode,
+            "source": req.behavior_hints.get("source"),
         },
         behavior_features={**features, **(req.behavior_hints.get("features") or {})},
         anomaly_score=req.behavior_hints.get("anomaly_score"),

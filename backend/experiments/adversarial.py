@@ -13,6 +13,7 @@ from scipy.stats import wilcoxon
 from sklearn.metrics import f1_score
 
 from experiments.generated_sessions import generate_labeled_sessions
+from experiments.policy_validation import policy_trial
 from ml.anomaly.detector import AnomalyDetector
 from ml.classification.actor import ActorClassifier
 from ml.classification.learned import LearnedActorClassifier
@@ -141,7 +142,7 @@ def embedding_tamper_trial(seed: int) -> dict[str, float]:
 
 def run(seeds: int = 10) -> dict[str, Any]:
     trials = [
-        {**classifier_trial(s), **anomaly_poisoning_trial(s), **embedding_tamper_trial(s)} for s in range(seeds)
+        {**classifier_trial(s), **anomaly_poisoning_trial(s), **embedding_tamper_trial(s), **policy_trial(s)} for s in range(seeds)
     ]
     summary = {
         k: {"mean": float(np.mean([t[k] for t in trials])), "std": float(np.std([t[k] for t in trials], ddof=1))}
@@ -154,6 +155,8 @@ def run(seeds: int = 10) -> dict[str, Any]:
         ("label_poisoned_clean", "learned_clean"),
         ("anomaly_flag_rate_poisoned", "anomaly_flag_rate_clean"),
         ("anomaly_flag_rate_quarantined", "anomaly_flag_rate_poisoned"),
+        ("policy_hits_learned", "policy_hits_untrained"),
+        ("policy_hits_after_poison_capped", "policy_hits_after_poison_uncapped"),
     ):
         diff = [t[left] - t[right] for t in trials]
         comparisons[f"{left}_vs_{right}"] = {
