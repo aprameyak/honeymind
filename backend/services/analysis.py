@@ -39,6 +39,7 @@ from ml.embeddings.service import EmbeddingService, build_embedding_provider
 from ml.clustering.service import ClusteringService
 from ml.anomaly.detector import AnomalyDetector
 from ml.classification.actor import ActorClassifier
+from ml.classification.learned import trained_classifier
 from experiments.framework import ExperimentRegistry
 import numpy as np
 
@@ -121,7 +122,7 @@ class AnalysisService:
         )
         self.clustering = ClusteringService(eps=0.85, min_samples=2)
         self.anomaly = AnomalyDetector(random_seed=seed)
-        self.classifier = ActorClassifier()
+        self.classifier = trained_classifier() if settings.actor_classifier == "learned" else ActorClassifier()
         self.experiments = ExperimentRegistry()
 
     async def recompute(self) -> dict[str, Any]:

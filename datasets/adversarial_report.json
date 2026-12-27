@@ -14,8 +14,8 @@
       "std": 0.0
     },
     "learned_evasive": {
-      "mean": 0.9508659096238233,
-      "std": 0.13967762634926706
+      "mean": 1.0,
+      "std": 0.0
     },
     "adversarially_trained_clean": {
       "mean": 1.0,
@@ -26,16 +26,16 @@
       "std": 0.0
     },
     "label_poisoned_clean": {
-      "mean": 0.7711071657033466,
-      "std": 0.03441008516220075
+      "mean": 0.7602756918522735,
+      "std": 0.034021957082689784
     },
     "rules_ms_per_session": {
-      "mean": 0.03663074931440254,
-      "std": 0.010721993072355631
+      "mean": 0.019561000866815448,
+      "std": 0.00024557459299510374
     },
     "learned_ms_per_session": {
-      "mean": 0.04466208404240509,
-      "std": 0.014470018370113929
+      "mean": 0.028008833217124145,
+      "std": 0.0004435582446821075
     },
     "anomaly_flag_rate_clean": {
       "mean": 0.8,
@@ -84,15 +84,15 @@
   },
   "comparisons": {
     "learned_evasive_vs_rules_evasive": {
-      "mean_difference": 0.7283158653003237,
+      "mean_difference": 0.7774499556765002,
       "wilcoxon_p": 0.001953125
     },
     "adversarially_trained_evasive_vs_learned_evasive": {
-      "mean_difference": 0.049134090376176595,
-      "wilcoxon_p": 0.5
+      "mean_difference": 0.0,
+      "wilcoxon_p": 1.0
     },
     "label_poisoned_clean_vs_learned_clean": {
-      "mean_difference": -0.22889283429665336,
+      "mean_difference": -0.23972430814772658,
       "wilcoxon_p": 0.001953125
     },
     "anomaly_flag_rate_poisoned_vs_anomaly_flag_rate_clean": {

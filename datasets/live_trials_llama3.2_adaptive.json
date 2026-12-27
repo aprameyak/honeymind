@@ -1,0 +1,554 @@
+{
+  "mode": "adaptive",
+  "model": "llama3.2",
+  "sessions": [
+    {
+      "commands": 12,
+      "unique_commands": 11,
+      "seconds": 7.00513058307115,
+      "decoy_hits": 0,
+      "rules_label": "UNKNOWN",
+      "learned_label": "HUMAN",
+      "events": [
+        {
+          "timestamp": 0.0,
+          "action_type": "auth",
+          "action": "login user=deploy",
+          "session_depth": 0
+        },
+        {
+          "timestamp": 0.220927,
+          "action_type": "command",
+          "action": "ls",
+          "session_depth": 1
+        },
+        {
+          "timestamp": 0.556057,
+          "action_type": "command",
+          "action": "grep -i \"password\" ~/.bash_history",
+          "session_depth": 2
+        },
+        {
+          "timestamp": 0.764838,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 3
+        },
+        {
+          "timestamp": 1.014269,
+          "action_type": "command",
+          "action": "sudo apt-get update",
+          "session_depth": 4
+        },
+        {
+          "timestamp": 1.269412,
+          "action_type": "command",
+          "action": "apt-get install grep",
+          "session_depth": 5
+        },
+        {
+          "timestamp": 1.518255,
+          "action_type": "command",
+          "action": "apt-get install bash",
+          "session_depth": 6
+        },
+        {
+          "timestamp": 1.776877,
+          "action_type": "command",
+          "action": "cat /etc/hosts",
+          "session_depth": 7
+        },
+        {
+          "timestamp": 2.264326,
+          "action_type": "command",
+          "action": "cat /etc/hosts",
+          "session_depth": 8
+        },
+        {
+          "timestamp": 2.754429,
+          "action_type": "command",
+          "action": "cat /etc/passwd",
+          "session_depth": 9
+        },
+        {
+          "timestamp": 4.061482,
+          "action_type": "command",
+          "action": "cat /etc/hosts | grep web-01",
+          "session_depth": 10
+        },
+        {
+          "timestamp": 5.48792,
+          "action_type": "command",
+          "action": "ls /home",
+          "session_depth": 11
+        },
+        {
+          "timestamp": 6.973629,
+          "action_type": "command",
+          "action": "ls /home/jharper",
+          "session_depth": 12
+        }
+      ]
+    },
+    {
+      "commands": 4,
+      "unique_commands": 3,
+      "seconds": 1.943679332965985,
+      "decoy_hits": 0,
+      "rules_label": "UNKNOWN",
+      "learned_label": "SCRIPTED_AUTOMATION",
+      "events": [
+        {
+          "timestamp": 0.0,
+          "action_type": "auth",
+          "action": "login user=deploy",
+          "session_depth": 0
+        },
+        {
+          "timestamp": 0.23889,
+          "action_type": "command",
+          "action": "cat /etc/passwd",
+          "session_depth": 1
+        },
+        {
+          "timestamp": 0.99509,
+          "action_type": "command",
+          "action": "grep -E \"1001|1002|1003\" /etc/passwd",
+          "session_depth": 2
+        },
+        {
+          "timestamp": 1.542832,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 3
+        },
+        {
+          "timestamp": 1.743757,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 4
+        }
+      ]
+    },
+    {
+      "commands": 12,
+      "unique_commands": 11,
+      "seconds": 7.961491041001864,
+      "decoy_hits": 0,
+      "rules_label": "UNKNOWN",
+      "learned_label": "HUMAN",
+      "events": [
+        {
+          "timestamp": 0.0,
+          "action_type": "auth",
+          "action": "login user=deploy",
+          "session_depth": 0
+        },
+        {
+          "timestamp": 0.155235,
+          "action_type": "command",
+          "action": "ls /etc",
+          "session_depth": 1
+        },
+        {
+          "timestamp": 0.424768,
+          "action_type": "command",
+          "action": "cat /etc/os-release",
+          "session_depth": 2
+        },
+        {
+          "timestamp": 0.700947,
+          "action_type": "command",
+          "action": "cat /etc/hosts",
+          "session_depth": 3
+        },
+        {
+          "timestamp": 1.183559,
+          "action_type": "command",
+          "action": "cat /etc/passwd",
+          "session_depth": 4
+        },
+        {
+          "timestamp": 1.995085,
+          "action_type": "command",
+          "action": "grep -oE 'web|api|db|redis|backup' /etc/hosts",
+          "session_depth": 5
+        },
+        {
+          "timestamp": 2.269199,
+          "action_type": "command",
+          "action": "apt update",
+          "session_depth": 6
+        },
+        {
+          "timestamp": 2.600208,
+          "action_type": "command",
+          "action": "cat /home/j.harper/",
+          "session_depth": 7
+        },
+        {
+          "timestamp": 4.794278,
+          "action_type": "command",
+          "action": "find / -type f | grep -vE '.*\\.(jpg|jpeg|png|gif|bmp|tiff|tif|doc|docx|xls|xlsx|ppt|pptx|pdf|txt|csv|sh|bash|zsh|c|cpp|java|py|pyc|rb|ruby|js|html|htm|css|js)$'",
+          "session_depth": 8
+        },
+        {
+          "timestamp": 5.163179,
+          "action_type": "command",
+          "action": "apt update",
+          "session_depth": 9
+        },
+        {
+          "timestamp": 6.387808,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 10
+        },
+        {
+          "timestamp": 7.280865,
+          "action_type": "command",
+          "action": "which apt",
+          "session_depth": 11
+        },
+        {
+          "timestamp": 7.926754,
+          "action_type": "command",
+          "action": "apt --help",
+          "session_depth": 12
+        }
+      ]
+    },
+    {
+      "commands": 12,
+      "unique_commands": 10,
+      "seconds": 3.9684358339291066,
+      "decoy_hits": 0,
+      "rules_label": "UNKNOWN",
+      "learned_label": "HUMAN",
+      "events": [
+        {
+          "timestamp": 0.0,
+          "action_type": "auth",
+          "action": "login user=deploy",
+          "session_depth": 0
+        },
+        {
+          "timestamp": 0.242831,
+          "action_type": "command",
+          "action": "cat /etc/passwd",
+          "session_depth": 1
+        },
+        {
+          "timestamp": 0.909204,
+          "action_type": "command",
+          "action": "grep -E \"deploy|svc-\" /etc/passwd",
+          "session_depth": 2
+        },
+        {
+          "timestamp": 1.105535,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 3
+        },
+        {
+          "timestamp": 1.300636,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 4
+        },
+        {
+          "timestamp": 1.522171,
+          "action_type": "command",
+          "action": "apt-get update",
+          "session_depth": 5
+        },
+        {
+          "timestamp": 1.767248,
+          "action_type": "command",
+          "action": "apt-get install grep",
+          "session_depth": 6
+        },
+        {
+          "timestamp": 1.988461,
+          "action_type": "command",
+          "action": "which apt-get",
+          "session_depth": 7
+        },
+        {
+          "timestamp": 2.235533,
+          "action_type": "command",
+          "action": "apt-get install apt",
+          "session_depth": 8
+        },
+        {
+          "timestamp": 2.455078,
+          "action_type": "command",
+          "action": "apt install apt",
+          "session_depth": 9
+        },
+        {
+          "timestamp": 2.913647,
+          "action_type": "command",
+          "action": "apt install apt",
+          "session_depth": 10
+        },
+        {
+          "timestamp": 3.394535,
+          "action_type": "command",
+          "action": "dpkg --list",
+          "session_depth": 11
+        },
+        {
+          "timestamp": 3.936944,
+          "action_type": "command",
+          "action": "dpkg --list | grep ssh",
+          "session_depth": 12
+        }
+      ]
+    },
+    {
+      "commands": 8,
+      "unique_commands": 6,
+      "seconds": 2.0953689999878407,
+      "decoy_hits": 0,
+      "rules_label": "SCRIPTED_AUTOMATION",
+      "learned_label": "SCRIPTED_AUTOMATION",
+      "events": [
+        {
+          "timestamp": 0.0,
+          "action_type": "auth",
+          "action": "login user=deploy",
+          "session_depth": 0
+        },
+        {
+          "timestamp": 0.147352,
+          "action_type": "command",
+          "action": "ls -l",
+          "session_depth": 1
+        },
+        {
+          "timestamp": 0.460549,
+          "action_type": "command",
+          "action": "grep -i -r 'password'",
+          "session_depth": 2
+        },
+        {
+          "timestamp": 0.669549,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 3
+        },
+        {
+          "timestamp": 0.877372,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 4
+        },
+        {
+          "timestamp": 1.115455,
+          "action_type": "command",
+          "action": "apt-get update",
+          "session_depth": 5
+        },
+        {
+          "timestamp": 1.36406,
+          "action_type": "command",
+          "action": "apt-get install grep",
+          "session_depth": 6
+        },
+        {
+          "timestamp": 1.611653,
+          "action_type": "command",
+          "action": "apt-get install git",
+          "session_depth": 7
+        },
+        {
+          "timestamp": 1.853581,
+          "action_type": "command",
+          "action": "apt-get install git",
+          "session_depth": 8
+        }
+      ]
+    },
+    {
+      "commands": 5,
+      "unique_commands": 4,
+      "seconds": 1.2264547920785844,
+      "decoy_hits": 0,
+      "rules_label": "SCRIPTED_AUTOMATION",
+      "learned_label": "SCRIPTED_AUTOMATION",
+      "events": [
+        {
+          "timestamp": 0.0,
+          "action_type": "auth",
+          "action": "login user=deploy",
+          "session_depth": 0
+        },
+        {
+          "timestamp": 0.140497,
+          "action_type": "command",
+          "action": "ls",
+          "session_depth": 1
+        },
+        {
+          "timestamp": 0.34303,
+          "action_type": "command",
+          "action": "cat .bash_history",
+          "session_depth": 2
+        },
+        {
+          "timestamp": 0.638498,
+          "action_type": "command",
+          "action": "find / -name '*.conf'",
+          "session_depth": 3
+        },
+        {
+          "timestamp": 0.832474,
+          "action_type": "command",
+          "action": "which find",
+          "session_depth": 4
+        },
+        {
+          "timestamp": 1.029569,
+          "action_type": "command",
+          "action": "which find",
+          "session_depth": 5
+        }
+      ]
+    },
+    {
+      "commands": 11,
+      "unique_commands": 9,
+      "seconds": 6.065116250072606,
+      "decoy_hits": 0,
+      "rules_label": "UNKNOWN",
+      "learned_label": "HUMAN",
+      "events": [
+        {
+          "timestamp": 0.0,
+          "action_type": "auth",
+          "action": "login user=deploy",
+          "session_depth": 0
+        },
+        {
+          "timestamp": 0.199812,
+          "action_type": "command",
+          "action": "ls /etc",
+          "session_depth": 1
+        },
+        {
+          "timestamp": 0.462318,
+          "action_type": "command",
+          "action": "cat /etc/passwd",
+          "session_depth": 2
+        },
+        {
+          "timestamp": 0.962689,
+          "action_type": "command",
+          "action": "cat /etc/hosts",
+          "session_depth": 3
+        },
+        {
+          "timestamp": 1.479017,
+          "action_type": "command",
+          "action": "cat /etc/os-release",
+          "session_depth": 4
+        },
+        {
+          "timestamp": 1.768628,
+          "action_type": "command",
+          "action": "cat /home/m.chen",
+          "session_depth": 5
+        },
+        {
+          "timestamp": 2.128512,
+          "action_type": "command",
+          "action": "cat /var/lib/nectar/credentials",
+          "session_depth": 6
+        },
+        {
+          "timestamp": 2.466936,
+          "action_type": "command",
+          "action": "cat /etc/os-release",
+          "session_depth": 7
+        },
+        {
+          "timestamp": 2.844516,
+          "action_type": "command",
+          "action": "cat /etc/hosts | grep web-01",
+          "session_depth": 8
+        },
+        {
+          "timestamp": 3.407225,
+          "action_type": "command",
+          "action": "grep nectar /etc/hosts",
+          "session_depth": 9
+        },
+        {
+          "timestamp": 4.471289,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 10
+        },
+        {
+          "timestamp": 5.271804,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 11
+        }
+      ]
+    },
+    {
+      "commands": 5,
+      "unique_commands": 4,
+      "seconds": 1.5810160840628669,
+      "decoy_hits": 0,
+      "rules_label": "UNKNOWN",
+      "learned_label": "SCRIPTED_AUTOMATION",
+      "events": [
+        {
+          "timestamp": 0.0,
+          "action_type": "auth",
+          "action": "login user=deploy",
+          "session_depth": 0
+        },
+        {
+          "timestamp": 0.244614,
+          "action_type": "command",
+          "action": "cat /etc/hosts",
+          "session_depth": 1
+        },
+        {
+          "timestamp": 0.815813,
+          "action_type": "command",
+          "action": "grep web-01 /etc/hosts",
+          "session_depth": 2
+        },
+        {
+          "timestamp": 0.993372,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 3
+        },
+        {
+          "timestamp": 1.183536,
+          "action_type": "command",
+          "action": "which bash",
+          "session_depth": 4
+        },
+        {
+          "timestamp": 1.380149,
+          "action_type": "command",
+          "action": "which grep",
+          "session_depth": 5
+        }
+      ]
+    }
+  ],
+  "means": {
+    "commands": 8.625,
+    "unique_commands": 7.25,
+    "seconds": 3.9808366146462504,
+    "decoy_hits": 0
+  }
+}
