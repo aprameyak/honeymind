@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 import uuid
@@ -73,11 +74,19 @@ def _require_ingest_token(request: Request) -> None:
         raise HTTPException(status_code=401, detail="invalid ingest token")
 
 _rate_buckets: dict[str, deque] = defaultdict(deque)
+_session_locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 from deception.llm import build_llm_provider
 from events.bus import publish_event, publish_policy
 
 deception_engine = DeceptionEngine(
-    build_llm_provider(settings.llm_provider, settings.llm_api_key, settings.llm_model, settings.llm_base_url)
+    build_llm_provider(
+        settings.llm_provider,
+        settings.llm_api_key,
+        settings.llm_model,
+        settings.llm_base_url,
+        settings.llm_timeout,
+        settings.llm_reasoning_effort,
+    )
 )
 deception_policy = build_deception_policy(settings.deception_policy_mode, settings.qtable_path)
 
@@ -131,21 +140,24 @@ async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(ge
         anomaly_score=req.behavior_hints.get("anomaly_score"),
         previous_deception=req.behavior_hints.get("previous_deception", []),
     )
-    env = deception_engine.get_env(str(session_id), req.hostname)
-    if decision.increase_depth:
-        env.increase_depth()
-    for path in decision.expose_artifacts:
-        if path not in env.exposed_artifacts:
-            env.exposed_artifacts.append(path)
+    async with _session_locks[str(session_id)]:
+        env = deception_engine.get_env(str(session_id), req.hostname)
+        if decision.increase_depth:
+            env.increase_depth()
+        for path in decision.expose_artifacts:
+            if path not in env.exposed_artifacts:
+                env.exposed_artifacts.append(path)
 
-    publish_policy({"session_id": str(session_id), "strategy": decision.strategy})
-    result = deception_engine.generate_response(
-        session_id=str(session_id),
-        command=req.command,
-        hostname=req.hostname,
-        history=req.history,
-        strategy=decision.strategy,
-    )
+        publish_policy({"session_id": str(session_id), "strategy": decision.strategy})
+        result = await asyncio.to_thread(
+            deception_engine.generate_response,
+            session_id=str(session_id),
+            command=req.command,
+            hostname=req.hostname,
+            history=req.history,
+            strategy=decision.strategy,
+        )
+
     return DeceptionResponse(
         session_id=session_id,
         response=result.response,

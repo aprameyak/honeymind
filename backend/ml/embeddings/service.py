@@ -6,6 +6,8 @@ from typing import Protocol
 
 import numpy as np
 
+from deception.llm import post_json
+
 
 class EmbeddingProvider(Protocol):
     model_name: str
@@ -37,6 +39,39 @@ class HashEmbeddingProvider:
         if norm > 0:
             vec = vec / norm
         return vec.tolist()
+
+
+class NeuralEmbeddingProvider:
+    """Embeddings from an OpenAI-compatible endpoint, such as a local Ollama."""
+
+    def __init__(self, model: str, base_url: str, api_key: str = "", timeout: float = 30.0) -> None:
+        self.model_name = model
+        self.model_version = "api"
+        self.base_url = base_url
+        self.api_key = api_key
+        self.timeout = timeout
+        self.dim = 0
+        self._cache: dict[str, list[float]] = {}
+
+    def embed(self, text: str) -> list[float]:
+        if text not in self._cache:
+            body = {"model": self.model_name, "input": text}
+            payload = post_json(self.base_url, "/embeddings", body, self.api_key, self.timeout)
+            vec = np.asarray(payload["data"][0]["embedding"], dtype=np.float64)
+            if vec.ndim != 1 or vec.size == 0 or not np.isfinite(vec).all():
+                raise ValueError(f"{self.model_name} returned an unusable embedding")
+            norm = np.linalg.norm(vec)
+            self._cache[text] = (vec / norm if norm > 0 else vec).tolist()
+        self.dim = len(self._cache[text])
+        return self._cache[text]
+
+
+def build_embedding_provider(model: str, base_url: str, api_key: str = "") -> EmbeddingProvider:
+    if model in ("", "hash"):
+        return HashEmbeddingProvider()
+    if not base_url:
+        raise ValueError("EMBEDDING_MODEL needs LLM_BASE_URL; use EMBEDDING_MODEL=hash to run offline")
+    return NeuralEmbeddingProvider(model, base_url, api_key)
 
 
 class EmbeddingService:

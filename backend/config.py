@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = ""
     llm_base_url: str = ""
+    llm_timeout: float = 8.0
+    llm_reasoning_effort: str = ""
     embedding_model: str = "hash"
     random_seed: int = 42
     rate_limit_per_minute: int = 120

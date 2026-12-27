@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -31,7 +32,8 @@ from ml.features.extractor import (
     vector_as_list,
     FEATURE_KEYS,
 )
-from ml.embeddings.service import EmbeddingService
+from config import settings
+from ml.embeddings.service import EmbeddingService, build_embedding_provider
 from ml.clustering.service import ClusteringService
 from ml.anomaly.detector import AnomalyDetector
 from ml.classification.actor import ActorClassifier
@@ -105,7 +107,9 @@ class AnalysisService:
     def __init__(self, db: AsyncSession, seed: int = 42) -> None:
         self.db = db
         self.seed = seed
-        self.embeddings = EmbeddingService()
+        self.embeddings = EmbeddingService(
+            build_embedding_provider(settings.embedding_model, settings.llm_base_url, settings.llm_api_key)
+        )
         self.clustering = ClusteringService(eps=0.85, min_samples=2)
         self.anomaly = AnomalyDetector(random_seed=seed)
         self.classifier = ActorClassifier()
@@ -179,7 +183,7 @@ class AnalysisService:
                 model_run_id=feature_run.id,
             )
             self.db.add(sf)
-            emb = self.embeddings.embed_session(summaries[i])
+            emb = await asyncio.to_thread(self.embeddings.embed_session, summaries[i])
             self.db.add(
                 SessionEmbedding(
                     session_id=session.id,
@@ -212,6 +216,7 @@ class AnalysisService:
                 )
             )
 
+        emb_run.params = {"dim": self.embeddings.provider.dim}
         X = np.array(hybrid_matrix, dtype=np.float64)
         B = np.array(behavioral_matrix, dtype=np.float64)
 

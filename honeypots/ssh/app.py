@@ -88,20 +88,24 @@ async def exec_cmd(req: CommandRequest) -> dict[str, Any]:
     state = _touch(req.session_id, sessions.get(req.session_id) or {"history": [], "depth": 0, "user": "deploy"})
     state["depth"] += 1
     t0 = time.time()
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.post(
-            DECEPTION_URL,
-            json={
-                "session_id": req.session_id,
-                "service": SERVICE,
-                "command": req.command,
-                "hostname": "web-01",
-                "history": state["history"][-20:],
-                "deception_mode": MODE,
-                "behavior_hints": {"session_depth": state["depth"]},
-            },
-        )
-        data = resp.json()
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.post(
+                DECEPTION_URL,
+                json={
+                    "session_id": req.session_id,
+                    "service": SERVICE,
+                    "command": req.command,
+                    "hostname": "web-01",
+                    "history": state["history"][-20:],
+                    "deception_mode": MODE,
+                    "behavior_hints": {"session_depth": state["depth"]},
+                },
+            )
+            data = resp.json()
+    except (httpx.HTTPError, ValueError):
+        word = (req.command.split() or [""])[0]
+        data = {"response": f"bash: {word}: command not found"}
     latency = int((time.time() - t0) * 1000)
     output = data.get("response", "")
     state["history"].append({"command": req.command, "response": output[:500]})

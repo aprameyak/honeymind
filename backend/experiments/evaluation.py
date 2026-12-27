@@ -111,8 +111,10 @@ def evaluate_actor_classification(labeled: list[tuple[str, list[dict[str, Any]]]
     }
 
 
-def hybrid_vs_single(sessions: list[tuple[str, list[dict[str, Any]]]]) -> dict[str, Any]:
-    emb = EmbeddingService()
+def hybrid_vs_single(
+    sessions: list[tuple[str, list[dict[str, Any]]]], emb: EmbeddingService | None = None
+) -> dict[str, Any]:
+    emb = emb or EmbeddingService()
     vectors_b = []
     vectors_e = []
     vectors_h = []
