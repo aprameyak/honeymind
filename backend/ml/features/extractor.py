@@ -16,7 +16,9 @@ def normalize_action(action: str, action_type: str = "command") -> str:
         if "success" in a or action_type == "auth_success":
             return "AUTH_SUCCESS"
         return "LOGIN_ATTEMPT"
-    if action_type in {"http_request", "api_call"}:
+    if action_type == "artifact_access" and "/secret" in a:
+        return "SYNTHETIC_SECRET_ACCESS"
+    if action_type in {"http_request", "api_call", "artifact_access"} and "/" in a:
         if "/admin" in a or "/internal" in a:
             return "NETWORK_DISCOVERY"
         if "config" in a or "secret" in a:

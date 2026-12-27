@@ -128,7 +128,7 @@ async def ingest_event(request: Request, payload: EventIngest, db: AsyncSession 
     _require_ingest_token(request)
     svc = TelemetryService(db)
     session, event = await svc.ingest(payload)
-    source = str(payload.metadata.get("source", ""))
+    source = str(payload.metadata.get("source") or "")
     shared_actors.record(source, payload.service, payload.action, payload.action_type)
     publish_event({"session_id": str(session.id), "action": event.action[:80], "service": payload.service})
     logger.info("event_ingested", extra={"session_id": str(session.id), "action": event.action[:80]})

@@ -55,3 +55,50 @@ def test_decoys_report_the_source_and_keep_one_session():
         assert sent[0]["metadata"] == {"artifact": "x", "source": "10.0.0.5"}
     finally:
         api_decoy.SOURCE.reset(token)
+
+
+def test_artifact_routes_are_classified():
+    from ml.features.extractor import normalize_action
+
+    assert normalize_action("GET /v1/config", "artifact_access") == "CONFIG_DISCOVERY"
+    assert normalize_action("GET /v1/secrets/mirror", "artifact_access") == "SYNTHETIC_SECRET_ACCESS"
+
+
+def test_ingest_survives_losing_the_race_to_create_a_session():
+    import uuid
+
+    from sqlalchemy.exc import IntegrityError
+
+    from models.schemas import EventIngest
+    from services.analysis import TelemetryService
+
+    winner = type("Row", (), {"id": uuid.uuid4(), "actor_label": None, "ended_at": None})()
+
+    class Racing:
+        def __init__(self):
+            self.lookups = 0
+            self.rolled_back = False
+
+        async def get(self, model, key):
+            self.lookups += 1
+            return None if self.lookups == 1 else winner
+
+        def add(self, row):
+            pass
+
+        async def flush(self):
+            raise IntegrityError("insert", {}, Exception("duplicate"))
+
+        async def rollback(self):
+            self.rolled_back = True
+
+        async def commit(self):
+            pass
+
+        async def refresh(self, row):
+            pass
+
+    db = Racing()
+    payload = EventIngest(session_id=winner.id, service="api", action_type="api_call", action="GET /v1/hosts")
+    session, _ = asyncio.run(TelemetryService(db).ingest(payload))
+    assert session is winner and db.rolled_back
