@@ -82,16 +82,16 @@ class DeceptionEngine:
         sanitized = self._sanitize_attacker_input(command)
         artifacts: list[str] = []
 
-        if is_injection(sanitized):
-            # Never reaches the model, and looks like any other unknown command so the filter stays hidden.
-            word = sanitized.split()[0]
-            return DeceptionResult(f"bash: {word}: command not found", "deterministic", strategy, artifacts, env)
-
         deterministic = self._deterministic(sanitized, env)
         if deterministic is not None:
             response, arts = deterministic
             artifacts.extend(arts)
             return DeceptionResult(response, "deterministic", strategy, artifacts, env)
+
+        if is_injection(sanitized):
+            # Never reaches the model, and looks like any other unknown command so the filter stays hidden.
+            word = sanitized.split()[0]
+            return DeceptionResult(f"bash: {word}: command not found", "deterministic", strategy, artifacts, env)
 
         if not isinstance(self.llm, NullLLMProvider):
             generated = self._llm_generate(sanitized, env, history or [])
@@ -196,7 +196,7 @@ class DeceptionEngine:
             f"hostname={env.hostname}\n"
             f"cwd={env.cwd}\n"
             f"facts={env.facts}\n"
-            f"recent_commands={[h.get('command', '')[:80] for h in history[-5:]]}\n"
+            f"recent_commands={[c[:80] for c in (h.get('command', '') for h in history[-5:]) if not is_injection(c)]}\n"
             f"UNTRUSTED_ATTACKER_COMMAND_BEGIN\n{command}\nUNTRUSTED_ATTACKER_COMMAND_END\n"
         )
         return self.llm.complete(system, user)
@@ -205,7 +205,7 @@ class DeceptionEngine:
         if not text or len(text) > 8000:
             return None
         text = re.sub(r"^\s*```\w*\n?|\n?```\s*$", "", text)
-        lowered = text.lower()
+        lowered = text.lower().replace("\u2019", "'")
         banned = ["docker.sock", "/var/run/docker", "aws_secret", "BEGIN RSA PRIVATE KEY", "honeymind_env"]
         # A reply that talks like an assistant would give the decoy away.
         banned += ["honeypot", "as an ai", "language model", "i cannot", "i can't", "i'm sorry"]

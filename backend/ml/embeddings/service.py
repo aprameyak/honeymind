@@ -58,6 +58,8 @@ class NeuralEmbeddingProvider:
             body = {"model": self.model_name, "input": text}
             payload = post_json(self.base_url, "/embeddings", body, self.api_key, self.timeout)
             vec = np.asarray(payload["data"][0]["embedding"], dtype=np.float64)
+            if vec.ndim != 1 or vec.size == 0 or not np.isfinite(vec).all():
+                raise ValueError(f"{self.model_name} returned an unusable embedding")
             norm = np.linalg.norm(vec)
             self._cache[text] = (vec / norm if norm > 0 else vec).tolist()
         self.dim = len(self._cache[text])

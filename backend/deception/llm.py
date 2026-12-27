@@ -36,6 +36,7 @@ class CachedLLMProvider:
             return self.cache[key]
         body = {
             "model": self.model,
+            "max_tokens": 512,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},

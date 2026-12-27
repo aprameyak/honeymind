@@ -8,10 +8,13 @@ from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 
-from experiments.evaluation import hybrid_vs_single
-from experiments.generated_sessions import generate_labeled_sessions
-from ml.embeddings.service import EmbeddingService, build_embedding_provider
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+
+from experiments.evaluation import hybrid_vs_single  # noqa: E402
+from experiments.generated_sessions import generate_labeled_sessions  # noqa: E402
+from ml.embeddings.service import EmbeddingService, build_embedding_provider  # noqa: E402
 
 
 def main() -> None:

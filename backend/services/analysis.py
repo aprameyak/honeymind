@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -182,7 +183,7 @@ class AnalysisService:
                 model_run_id=feature_run.id,
             )
             self.db.add(sf)
-            emb = self.embeddings.embed_session(summaries[i])
+            emb = await asyncio.to_thread(self.embeddings.embed_session, summaries[i])
             self.db.add(
                 SessionEmbedding(
                     session_id=session.id,
