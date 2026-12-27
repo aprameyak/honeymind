@@ -149,6 +149,7 @@ class _Pending:
     state: QState
     action: str
     reward: float = 0.0
+    decoy_hits: int = 0
 
 
 @dataclass
@@ -213,9 +214,9 @@ class QLearningPolicy:
         best_actions = [a for a, v in row.items() if v == best]
         return random.choice(best_actions)
 
-    def _step_reward(self, decoy_touched: bool, depth: int, anomaly_score: float | None) -> float:
+    def _step_reward(self, new_decoy_hit: bool, depth: int, anomaly_score: float | None) -> float:
         reward = 0.0
-        if decoy_touched:
+        if new_decoy_hit:
             reward += 1.0
         reward += min(depth, 20) * 0.02  # diminishing credit for staying engaged
         if anomaly_score is not None:
@@ -239,15 +240,17 @@ class QLearningPolicy:
     ) -> PolicyDecision:
         state = self._discretize(session_id, session_state, behavior_features, previous_deception)
 
+        depth = int((behavior_features or {}).get("session_depth", session_state.get("session_depth", 0)))
+        hits = int((behavior_features or {}).get("deception_interaction_count", len(previous_deception or [])))
         pending = self._pending.get(session_id)
         if pending is not None:
+            # Reward what happened after the previous action, not what was true before it.
+            pending.reward = self._step_reward(hits > pending.decoy_hits, depth, anomaly_score)
             self._update(pending, state)
 
         action = self._choose_action(state)
-        decoy_touched = bool(state[2])
-        depth = int((behavior_features or {}).get("session_depth", session_state.get("session_depth", 0)))
-        reward = self._step_reward(decoy_touched, depth, anomaly_score)
-        self._pending[session_id] = _Pending(state=state, action=action, reward=reward)
+        self._pending[session_id] = _Pending(state=state, action=action, decoy_hits=hits)
+        reward = pending.reward if pending is not None else 0.0
 
         self._steps += 1
         self.epsilon = max(self.epsilon_min, self.epsilon * self.epsilon_decay)
