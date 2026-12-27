@@ -30,7 +30,9 @@ export default function ExperimentsPage() {
               {Object.entries({ ...e.config, ...e.expected_observations }).map(([key, value]) => (
                 <div key={key} className="contents">
                   <dt className="text-mute">{key.replaceAll("_", " ")}</dt>
-                  <dd className="text-slate-300 break-all">{String(value).replaceAll("_", " ")}</dd>
+                  <dd className="text-slate-300 break-all">
+                    {["type", "access", "followup"].includes(key) ? String(value).replaceAll("_", " ") : String(value)}
+                  </dd>
                 </div>
               ))}
             </dl>
