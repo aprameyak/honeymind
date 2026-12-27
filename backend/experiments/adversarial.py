@@ -21,6 +21,7 @@ from ml.features.extractor import extract_features, normalize_action, vector_as_
 from ml.security.integrity import find_tampered
 
 AGENT = "SIMULATED_LLM_AGENT"
+CLASSES = ["HUMAN", "SCRIPTED_AUTOMATION", AGENT]
 
 
 def mimic_human(rows: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
@@ -46,7 +47,7 @@ def flip_labels(rows: list[dict[str, Any]], fraction: float, seed: int) -> list[
 
 
 def _score(truth: list[str], predicted: list[str]) -> float:
-    return float(f1_score(truth, predicted, average="macro", zero_division=0))
+    return float(f1_score(truth, predicted, labels=CLASSES, average="macro", zero_division=0))
 
 
 def _rules(rows: list[dict[str, Any]]) -> list[str]:

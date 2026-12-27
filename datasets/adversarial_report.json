@@ -2,12 +2,12 @@
   "seeds": 10,
   "summary": {
     "rules_clean": {
-      "mean": 0.7148580586080586,
+      "mean": 0.9531440781440782,
       "std": 0.0
     },
     "rules_evasive": {
-      "mean": 0.16691253324262478,
-      "std": 0.004074160178823858
+      "mean": 0.2225500443234997,
+      "std": 0.005432213571765144
     },
     "learned_clean": {
       "mean": 1.0,
@@ -30,12 +30,12 @@
       "std": 0.03441008516220075
     },
     "rules_ms_per_session": {
-      "mean": 0.01885769392053286,
-      "std": 0.0003674895984457935
+      "mean": 0.01962755465259155,
+      "std": 0.001232548323590939
     },
     "learned_ms_per_session": {
-      "mean": 0.021966222751264773,
-      "std": 0.00040473753421066655
+      "mean": 0.02292119385674596,
+      "std": 0.0013601362725622621
     },
     "anomaly_flag_rate_clean": {
       "mean": 0.8,
@@ -56,7 +56,7 @@
   },
   "comparisons": {
     "learned_evasive_vs_rules_evasive": {
-      "mean_difference": 0.7839533763811987,
+      "mean_difference": 0.7283158653003237,
       "wilcoxon_p": 0.001953125
     },
     "adversarially_trained_evasive_vs_learned_evasive": {

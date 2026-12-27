@@ -1,5 +1,7 @@
 from experiments.adversarial import classifier_trial, embedding_tamper_trial, flip_labels, mimic_human
 from experiments.generated_sessions import generate_labeled_sessions
+from ml.embeddings.service import HashEmbeddingProvider
+from ml.security.integrity import find_tampered
 
 
 def test_mimicry_changes_timing_only():
@@ -20,6 +22,14 @@ def test_pacing_evasion_defeats_the_rules():
     scores = classifier_trial(0)
     assert scores["rules_evasive"] < scores["rules_clean"]
     assert scores["adversarially_trained_evasive"] > scores["rules_evasive"]
+
+
+def test_malformed_scaled_and_overflowing_vectors_are_flagged():
+    provider = HashEmbeddingProvider()
+    good = provider.embed("ls /etc")
+    stored = {"ok": good, "bad": ["bad"], "scaled": [2 * v for v in good], "huge": [1e308] * len(good)}
+    records = [(key, "ls /etc", vector) for key, vector in stored.items()]
+    assert find_tampered(records, provider) == ["bad", "scaled", "huge"]
 
 
 def test_tampered_embeddings_are_found():
