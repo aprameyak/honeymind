@@ -4,6 +4,7 @@ import os
 import time
 import uuid
 from collections import OrderedDict
+from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from typing import Any
 
@@ -17,7 +18,25 @@ SERVICE = os.getenv("HONEYPOT_SERVICE", "ssh")
 MODE = os.getenv("DECEPTION_MODE", "adaptive")
 INGEST_TOKEN = os.getenv("INGEST_TOKEN", "").strip()
 
-app = FastAPI(title="HoneyMind SSH Emulator")
+SSH_PROTOCOL_PORT = int(os.getenv("SSH_PROTOCOL_PORT", "0"))
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    server = None
+    if SSH_PROTOCOL_PORT:
+        if __package__:
+            from .server import serve
+        else:
+            from server import serve
+
+        server = await serve(_ssh_login, _ssh_execute, port=SSH_PROTOCOL_PORT)
+    yield
+    if server:
+        server.close()
+
+
+app = FastAPI(title="HoneyMind SSH Emulator", lifespan=lifespan)
 MAX_SESSIONS = 10000
 sessions: OrderedDict[str, dict[str, Any]] = OrderedDict()
 
@@ -134,3 +153,15 @@ async def exec_cmd(req: CommandRequest) -> dict[str, Any]:
         }
     )
     return {"output": output, "strategy": data.get("strategy"), "artifacts": data.get("artifacts_exposed", [])}
+
+
+async def _ssh_login(session_id: str, username: str, source: str) -> str:
+    SOURCE.set(source)
+    reply = await auth(AuthRequest(username=username[:64], session_id=session_id))
+    return reply["banner"]
+
+
+async def _ssh_execute(session_id: str, command: str, source: str) -> str:
+    SOURCE.set(source)
+    reply = await exec_cmd(CommandRequest(session_id=session_id, command=command))
+    return reply["output"]

@@ -36,6 +36,12 @@ curl -X POST http://localhost:8000/analysis/recompute
 
 Results appear on the dashboard and through `GET /sessions`, `GET /analytics/clusters`, and `GET /analytics/anomalies`.
 
+The same emulator also speaks real SSH. Any password is accepted and nothing is executed:
+
+```bash
+ssh -p 2223 deploy@localhost
+```
+
 ## Features
 
 - Decoy services in `honeypots/`: an HTTP-emulated SSH shell, an HTTP portal, a fake internal REST API, and a synthetic database service, all serving a fictional company ("Nectar Analytics") with synthetic credentials and hosts.
@@ -136,7 +142,7 @@ Keep `LLM_TIMEOUT` below the SSH decoy's 10 second wait. A local `qwen3.5:9b` at
 
 Settings live in `.env` (copied from `.env.example`, which holds synthetic values only). Variables: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `DATABASE_URL_SYNC`, `BACKEND_HOST`, `BACKEND_PORT`, `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`, `EMBEDDING_MODEL`, `RANDOM_SEED`, `RATE_LIMIT_PER_MINUTE`, `MAX_REQUEST_BYTES`, `HONEYMIND_ENV`, `INGEST_TOKEN`, `CORS_ORIGINS`, `NEXT_PUBLIC_API_URL`.
 
-Published ports: dashboard 3001, API 8000, SSH emulator 2222, HTTP honeypot 8080, fake API 8081. The backend container runs `alembic upgrade head` before starting.
+Published ports: dashboard 3001, API 8000, SSH emulator 2222 (HTTP) and 2223 (SSH, localhost only), HTTP honeypot 8080, fake API 8081. The backend container runs `alembic upgrade head` before starting.
 
 Tests need Python 3.12. They cover unit logic, containment checks on `docker-compose.yml`, and API routes against in-memory SQLite:
 

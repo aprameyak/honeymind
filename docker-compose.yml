@@ -76,8 +76,10 @@ services:
       INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: ssh
       DECEPTION_MODE: ${DECEPTION_MODE:-adaptive}
+      SSH_PROTOCOL_PORT: "2223"
     ports:
       - "2222:2222"
+      - "127.0.0.1:2223:2223"
     depends_on:
       - backend
     networks:
