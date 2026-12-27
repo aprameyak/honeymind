@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import uuid
+from contextvars import ContextVar
 from typing import Any
 
 import httpx
@@ -34,12 +35,21 @@ class QueryRequest(BaseModel):
     query: str
     actor_label: str | None = None
 
+SOURCE: ContextVar[str] = ContextVar("source", default="")
+
+
+@app.middleware("http")
+async def remember_source(request, call_next):
+    SOURCE.set(request.client.host if request.client else "")
+    return await call_next(request)
+
 
 def _headers() -> dict[str, str]:
     return {"x-ingest-token": INGEST_TOKEN} if INGEST_TOKEN else {}
 
 
 async def emit(payload: dict[str, Any]) -> None:
+    payload["metadata"] = {**payload.get("metadata", {}), "source": SOURCE.get()}
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             await client.post(BACKEND, json=payload, headers=_headers())
