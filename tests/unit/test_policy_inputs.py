@@ -1,4 +1,4 @@
-from deception.policy import ACTIONS, QLearningPolicy
+from deception.policy import ACTIONS, AdaptiveDeceptionPolicy, DeceptionPolicy, QLearningPolicy
 
 
 class Memory:
@@ -27,3 +27,12 @@ def test_no_decoy_hit_earns_only_the_depth_credit():
     state = policy._pending["s"].state
     step(policy, 2, 1)
     assert max(policy.q_table[policy._state_key(state)][a] for a in ACTIONS) < 0.1
+
+
+def test_static_mode_never_adapts():
+    for mode in ("rule_based", "qlearning"):
+        policy = AdaptiveDeceptionPolicy(DeceptionPolicy(), QLearningPolicy(store=Memory()), mode)
+        state = {"deception_mode": "static", "semantic_actions": ["SYNTHETIC_SECRET_ACCESS"], "session_depth": 9}
+        decision = policy.select("s", state)
+        assert decision.strategy == "static"
+        assert not decision.expose_artifacts and not decision.increase_depth

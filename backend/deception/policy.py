@@ -71,14 +71,6 @@ class DeceptionPolicy:
                 rationale="High anomaly; drip low-risk synthetic documentation",
             )
 
-        if session_state.get("deception_mode") == "static":
-            return PolicyDecision(
-                strategy="static",
-                expose_artifacts=[],
-                increase_depth=False,
-                rationale="Static mode requested",
-            )
-
         return PolicyDecision(
             strategy="deterministic",
             expose_artifacts=[],
@@ -310,6 +302,14 @@ class AdaptiveDeceptionPolicy:
         anomaly_score: float | None = None,
         previous_deception: list[str] | None = None,
     ) -> PolicyDecision:
+        # The static baseline must never adapt, whichever policy is configured.
+        if session_state.get("deception_mode") == "static":
+            return PolicyDecision(
+                strategy="static",
+                expose_artifacts=[],
+                increase_depth=False,
+                rationale="Static mode requested",
+            )
         if self.mode == "qlearning":
             return self.qlearning.select(
                 session_id, session_state, behavior_features, cluster, anomaly_score, previous_deception
