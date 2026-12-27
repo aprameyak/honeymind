@@ -4,6 +4,7 @@ import os
 import time
 import uuid
 from collections import OrderedDict
+from contextvars import ContextVar
 from typing import Any
 
 import httpx
@@ -20,6 +21,13 @@ app = FastAPI(title="HoneyMind SSH Emulator")
 MAX_SESSIONS = 10000
 sessions: OrderedDict[str, dict[str, Any]] = OrderedDict()
 
+SOURCE: ContextVar[str] = ContextVar("source", default="")
+
+
+@app.middleware("http")
+async def remember_source(request, call_next):
+    SOURCE.set(request.client.host if request.client else "")
+    return await call_next(request)
 
 def _touch(sid: str, state: dict[str, Any]) -> dict[str, Any]:
     sessions[sid] = state
@@ -99,7 +107,7 @@ async def exec_cmd(req: CommandRequest) -> dict[str, Any]:
                     "hostname": "web-01",
                     "history": state["history"][-20:],
                     "deception_mode": MODE,
-                    "behavior_hints": {"session_depth": state["depth"]},
+                    "behavior_hints": {"session_depth": state["depth"], "source": SOURCE.get()},
                 },
             )
             data = resp.json()

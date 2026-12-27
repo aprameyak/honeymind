@@ -30,12 +30,12 @@
       "std": 0.03441008516220075
     },
     "rules_ms_per_session": {
-      "mean": 0.019353192687655486,
-      "std": 0.0003107536624530639
+      "mean": 0.03663074931440254,
+      "std": 0.010721993072355631
     },
     "learned_ms_per_session": {
-      "mean": 0.022730888643612467,
-      "std": 0.00020165710119272496
+      "mean": 0.04466208404240509,
+      "std": 0.014470018370113929
     },
     "anomaly_flag_rate_clean": {
       "mean": 0.8,
@@ -60,6 +60,26 @@
     "tamper_false_positives": {
       "mean": 0.0,
       "std": 0.0
+    },
+    "policy_hits_learned": {
+      "mean": 6.2299999999999995,
+      "std": 0.7300228306932142
+    },
+    "policy_hits_untrained": {
+      "mean": 1.941,
+      "std": 0.09711962840858807
+    },
+    "policy_hits_after_poison_uncapped": {
+      "mean": 2.728,
+      "std": 0.8894667566082002
+    },
+    "policy_hits_after_poison_capped": {
+      "mean": 6.010999999999999,
+      "std": 0.6827143538031766
+    },
+    "policy_hits_after_poison_many_sources": {
+      "mean": 2.728,
+      "std": 0.8894667566082002
     }
   },
   "comparisons": {
@@ -81,6 +101,14 @@
     },
     "anomaly_flag_rate_quarantined_vs_anomaly_flag_rate_poisoned": {
       "mean_difference": 0.688,
+      "wilcoxon_p": 0.001953125
+    },
+    "policy_hits_learned_vs_policy_hits_untrained": {
+      "mean_difference": 4.289000000000001,
+      "wilcoxon_p": 0.001953125
+    },
+    "policy_hits_after_poison_capped_vs_policy_hits_after_poison_uncapped": {
+      "mean_difference": 3.2830000000000004,
       "wilcoxon_p": 0.001953125
     }
   }

@@ -142,6 +142,7 @@ class _Pending:
     action: str
     reward: float = 0.0
     decoy_hits: int = 0
+    source: str = ""
 
 
 @dataclass
@@ -165,7 +166,10 @@ class QLearningPolicy:
     epsilon: float = 0.2
     epsilon_min: float = 0.02
     epsilon_decay: float = 0.999
+    # Bounds how far any single source can move the table, however many sessions it opens.
+    max_updates_per_source: int = 40
     q_table: dict[str, dict[str, float]] = field(default_factory=dict)
+    _updates: dict[str, int] = field(default_factory=dict, repr=False)
     _pending: dict[str, _Pending] = field(default_factory=dict, repr=False)
     _levels: dict[str, int] = field(default_factory=dict, repr=False)
     _steps: int = 0
@@ -221,6 +225,12 @@ class QLearningPolicy:
         row[prev.action] += self.alpha * (prev.reward + self.gamma * next_best - row[prev.action])
         self.store.save(self.q_table)
 
+    def _spend_update(self, source: str) -> bool:
+        if self._updates.get(source, 0) >= self.max_updates_per_source:
+            return False
+        self._updates[source] = self._updates.get(source, 0) + 1
+        return True
+
     def select(
         self,
         session_id: str,
@@ -235,13 +245,14 @@ class QLearningPolicy:
         depth = int((behavior_features or {}).get("session_depth", session_state.get("session_depth", 0)))
         hits = int((behavior_features or {}).get("deception_interaction_count", len(previous_deception or [])))
         pending = self._pending.get(session_id)
-        if pending is not None:
+        source = session_state.get("source") or session_id
+        if pending is not None and self._spend_update(source):
             # Reward what happened after the previous action, not what was true before it.
             pending.reward = self._step_reward(hits > pending.decoy_hits, depth, anomaly_score)
             self._update(pending, state)
 
         action = self._choose_action(state)
-        self._pending[session_id] = _Pending(state=state, action=action, decoy_hits=hits)
+        self._pending[session_id] = _Pending(state=state, action=action, decoy_hits=hits, source=source)
         reward = pending.reward if pending is not None else 0.0
 
         self._steps += 1
@@ -261,14 +272,23 @@ class QLearningPolicy:
             rationale=f"Q-learning selection (epsilon={self.epsilon:.3f})",
         )
 
-    def finalize_session(self, session_id: str, *, suspicious: bool = False, disconnected_early: bool = False) -> None:
+    def finalize_session(
+        self,
+        session_id: str,
+        *,
+        suspicious: bool = False,
+        disconnected_early: bool = False,
+        final_hits: int | None = None,
+    ) -> None:
         """Apply the terminal reward once a session ends and forget its
         in-progress transition. Nothing to call this yet from a honeypot —
         see the PR notes — but it's wired so that integration is additive."""
         pending = self._pending.pop(session_id, None)
         self._levels.pop(session_id, None)
-        if pending is None:
+        if pending is None or not self._spend_update(pending.source):
             return
+        if final_hits is not None and final_hits > pending.decoy_hits:
+            pending.reward += 1.0
         terminal_reward = pending.reward
         if suspicious:
             terminal_reward -= 1.0
