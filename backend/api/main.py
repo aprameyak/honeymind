@@ -181,6 +181,16 @@ async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(ge
     )
 
 
+@app.get("/analysis/quarantine")
+async def quarantine(db: AsyncSession = Depends(get_db)) -> list[dict[str, str]]:
+    rows = (await db.execute(select(Session))).scalars().all()
+    return [
+        {"session_id": str(s.id), "reason": s.metadata_json["quarantine"]}
+        for s in rows
+        if (s.metadata_json or {}).get("quarantine")
+    ]
+
+
 @app.get("/analysis/embedding-integrity")
 async def embedding_integrity(db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
     rows = (

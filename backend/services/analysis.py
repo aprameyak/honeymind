@@ -33,6 +33,7 @@ from ml.features.extractor import (
     FEATURE_KEYS,
 )
 from config import settings
+from ml.security.quarantine import find_suspicious
 from ml.embeddings.service import EmbeddingService, build_embedding_provider
 from ml.clustering.service import ClusteringService
 from ml.anomaly.detector import AnomalyDetector
@@ -143,6 +144,7 @@ class AnalysisService:
         await self.db.flush()
 
         raw_vectors: list[dict[str, float]] = []
+        event_lists: list[list[dict[str, Any]]] = []
         semantic_all: list[list[str]] = []
         summaries: list[str] = []
         session_ids: list[str] = []
@@ -158,6 +160,7 @@ class AnalysisService:
                 }
                 for e in events
             ]
+            event_lists.append(event_dicts)
             feats = extract_features(event_dicts)
             semantic = [normalize_action(e.action, e.action_type) for e in events]
             summary = build_session_summary(semantic, session.service)
@@ -266,7 +269,15 @@ class AnalysisService:
         await self.db.flush()
 
         await self.db.execute(delete(AnomalyScore))
-        self.anomaly.fit(B)
+        suspicious = find_suspicious(event_lists)
+        for i, session in enumerate(sessions):
+            metadata = {k: v for k, v in (session.metadata_json or {}).items() if k != "quarantine"}
+            if i in suspicious:
+                metadata["quarantine"] = suspicious[i]
+            session.metadata_json = metadata
+        trusted = [i for i in range(len(sessions)) if i not in suspicious]
+        anomaly_run.params = {"contamination": 0.15, "quarantined": len(suspicious)}
+        self.anomaly.fit(B[trusted] if trusted else B)
         anomaly_result = self.anomaly.score_many(B)
         anom_count = 0
         for i, session in enumerate(sessions):
@@ -288,6 +299,7 @@ class AnalysisService:
             "sessions_processed": len(sessions),
             "clusters": len([c for c in cluster_result.clusters if c["external_id"] != -1]),
             "anomalies": anom_count,
+            "quarantined": len(suspicious),
             "model_run_ids": {
                 "features": str(feature_run.id),
                 "embeddings": str(emb_run.id),

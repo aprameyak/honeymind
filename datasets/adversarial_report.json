@@ -30,12 +30,12 @@
       "std": 0.03441008516220075
     },
     "rules_ms_per_session": {
-      "mean": 0.01962755465259155,
-      "std": 0.001232548323590939
+      "mean": 0.019353192687655486,
+      "std": 0.0003107536624530639
     },
     "learned_ms_per_session": {
-      "mean": 0.02292119385674596,
-      "std": 0.0013601362725622621
+      "mean": 0.022730888643612467,
+      "std": 0.00020165710119272496
     },
     "anomaly_flag_rate_clean": {
       "mean": 0.8,
@@ -44,6 +44,14 @@
     "anomaly_flag_rate_poisoned": {
       "mean": 0.21600000000000003,
       "std": 0.07351492667781451
+    },
+    "anomaly_flag_rate_quarantined": {
+      "mean": 0.9039999999999999,
+      "std": 0.08262364471909157
+    },
+    "anomaly_flag_rate_padded_flood": {
+      "mean": 1.0,
+      "std": 0.0
     },
     "tamper_recall": {
       "mean": 1.0,
@@ -70,6 +78,10 @@
     "anomaly_flag_rate_poisoned_vs_anomaly_flag_rate_clean": {
       "mean_difference": -0.584,
       "wilcoxon_p": 0.0078125
+    },
+    "anomaly_flag_rate_quarantined_vs_anomaly_flag_rate_poisoned": {
+      "mean_difference": 0.688,
+      "wilcoxon_p": 0.001953125
     }
   }
 }

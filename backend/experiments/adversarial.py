@@ -19,6 +19,7 @@ from ml.classification.learned import LearnedActorClassifier
 from ml.embeddings.service import HashEmbeddingProvider
 from ml.features.extractor import extract_features, normalize_action, vector_as_list
 from ml.security.integrity import find_tampered
+from ml.security.quarantine import find_suspicious
 
 AGENT = "SIMULATED_LLM_AGENT"
 CLASSES = ["HUMAN", "SCRIPTED_AUTOMATION", AGENT]
@@ -86,17 +87,39 @@ def classifier_trial(seed: int) -> dict[str, float]:
     }
 
 
+def _padded(rows: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
+    """An attacker dodging the duplicate check by adding unique junk commands to each session."""
+    rng = random.Random(seed)
+    padded = copy.deepcopy(rows)
+    for row in padded:
+        last = row["events"][-1]
+        row["events"] += [{**last, "action": f"ls /tmp/{rng.randrange(10**9)}"} for _ in range(6)]
+    return padded
+
+
+def _flag_rate(training: list[dict[str, Any]], targets: np.ndarray, seed: int, quarantine: bool) -> float:
+    if quarantine:
+        held = find_suspicious([r["events"] for r in training])
+        training = [r for i, r in enumerate(training) if i not in held]
+    detector = AnomalyDetector(random_seed=seed).fit(
+        np.array([vector_as_list(extract_features(r["events"])) for r in training])
+    )
+    return float(np.mean(detector.score_many(targets).is_anomaly))
+
+
 def anomaly_poisoning_trial(seed: int) -> dict[str, float]:
     """Flag rate for agent sessions when the detector is fit on clean traffic, then on traffic flooded with them."""
     rows = generate_labeled_sessions(seed)
-    normal = [vector_as_list(extract_features(r["events"])) for r in rows if r["label"] == "HUMAN"]
-    attacks = [vector_as_list(extract_features(r["events"])) for r in rows if r["label"] == AGENT]
-    targets, injected = np.array(attacks[:25]), attacks[25:]
-    out = {}
-    for name, training in (("clean", normal), ("poisoned", normal + injected * 2)):
-        detector = AnomalyDetector(random_seed=seed).fit(np.array(training))
-        out[f"anomaly_flag_rate_{name}"] = float(np.mean(detector.score_many(targets).is_anomaly))
-    return out
+    normal = [r for r in rows if r["label"] == "HUMAN"]
+    attacks = [r for r in rows if r["label"] == AGENT]
+    targets = np.array([vector_as_list(extract_features(r["events"])) for r in attacks[:25]])
+    flood = attacks[25:] * 2
+    return {
+        "anomaly_flag_rate_clean": _flag_rate(normal, targets, seed, False),
+        "anomaly_flag_rate_poisoned": _flag_rate(normal + flood, targets, seed, False),
+        "anomaly_flag_rate_quarantined": _flag_rate(normal + flood, targets, seed, True),
+        "anomaly_flag_rate_padded_flood": _flag_rate(normal + _padded(flood, seed), targets, seed, True),
+    }
 
 
 def embedding_tamper_trial(seed: int) -> dict[str, float]:
@@ -130,6 +153,7 @@ def run(seeds: int = 10) -> dict[str, Any]:
         ("adversarially_trained_evasive", "learned_evasive"),
         ("label_poisoned_clean", "learned_clean"),
         ("anomaly_flag_rate_poisoned", "anomaly_flag_rate_clean"),
+        ("anomaly_flag_rate_quarantined", "anomaly_flag_rate_poisoned"),
     ):
         diff = [t[left] - t[right] for t in trials]
         comparisons[f"{left}_vs_{right}"] = {
