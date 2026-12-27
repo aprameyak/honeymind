@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from config import settings
+from ml.features.extractor import extract_features, normalize_action
 from models.database import get_db
 from models.db import (
     Session,
@@ -126,17 +127,25 @@ async def ingest_event(request: Request, payload: EventIngest, db: AsyncSession 
     return {"session_id": str(session.id), "event_id": str(event.id)}
 
 
+def _history_events(req: DeceptionRequest) -> list[dict[str, Any]]:
+    commands = [str(h.get("command", "")) for h in req.history] + [req.command]
+    return [{"action": c, "action_type": "command"} for c in commands if c]
+
+
 @app.post("/deception/respond", response_model=DeceptionResponse)
 async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(get_db)) -> DeceptionResponse:
     session_id = req.session_id or uuid.uuid4()
+    events = _history_events(req)
+    features = extract_features(events)
+    features["session_depth"] = float(req.behavior_hints.get("session_depth", len(req.history)))
     decision = deception_policy.select(
         session_id=str(session_id),
         session_state={
             "session_depth": req.behavior_hints.get("session_depth", len(req.history)),
-            "semantic_actions": req.behavior_hints.get("semantic_actions", []),
+            "semantic_actions": [normalize_action(e["action"]) for e in events],
             "deception_mode": req.deception_mode,
         },
-        behavior_features=req.behavior_hints.get("features"),
+        behavior_features={**features, **(req.behavior_hints.get("features") or {})},
         anomaly_score=req.behavior_hints.get("anomaly_score"),
         previous_deception=req.behavior_hints.get("previous_deception", []),
     )
