@@ -1,0 +1,75 @@
+{
+  "mode": "adaptive",
+  "sessions": [
+    {
+      "commands": 12,
+      "unique_commands": 11,
+      "seconds": 34.4762234169757,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 12,
+      "unique_commands": 12,
+      "seconds": 35.45100841601379,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 9,
+      "unique_commands": 7,
+      "seconds": 22.282986207981594,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "SCRIPTED_AUTOMATION"
+    },
+    {
+      "commands": 6,
+      "unique_commands": 5,
+      "seconds": 22.187475500046276,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "SCRIPTED_AUTOMATION"
+    },
+    {
+      "commands": 11,
+      "unique_commands": 9,
+      "seconds": 35.10485495894682,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 5,
+      "unique_commands": 4,
+      "seconds": 24.617170625017025,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 7,
+      "unique_commands": 5,
+      "seconds": 23.36077954096254,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 11,
+      "unique_commands": 9,
+      "seconds": 44.26758220908232,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    }
+  ],
+  "means": {
+    "commands": 9.125,
+    "unique_commands": 7.75,
+    "seconds": 30.218510109378258,
+    "decoy_hits": 0
+  }
+}

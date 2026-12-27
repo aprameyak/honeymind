@@ -1,0 +1,75 @@
+{
+  "mode": "static",
+  "sessions": [
+    {
+      "commands": 9,
+      "unique_commands": 8,
+      "seconds": 35.36548308399506,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 12,
+      "unique_commands": 12,
+      "seconds": 28.368968916940503,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 12,
+      "unique_commands": 11,
+      "seconds": 58.73557054204866,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 4,
+      "unique_commands": 3,
+      "seconds": 14.009350582957268,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 12,
+      "unique_commands": 12,
+      "seconds": 68.78674187499564,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 10,
+      "unique_commands": 8,
+      "seconds": 60.73619308392517,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 10,
+      "unique_commands": 8,
+      "seconds": 39.10398729098961,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 12,
+      "unique_commands": 12,
+      "seconds": 56.821949500008486,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    }
+  ],
+  "means": {
+    "commands": 10.125,
+    "unique_commands": 9.25,
+    "seconds": 45.24103060948255,
+    "decoy_hits": 0
+  }
+}
