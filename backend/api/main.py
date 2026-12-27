@@ -47,6 +47,7 @@ from models.schemas import (
 )
 from services.analysis import TelemetryService, AnalysisService
 from deception.engine import DeceptionEngine
+from deception.shared import SharedActorState
 from deception.policy import build_deception_policy
 
 logger = logging.getLogger("honeymind")
@@ -93,6 +94,7 @@ deception_engine = DeceptionEngine(
         settings.llm_reasoning_effort,
     )
 )
+shared_actors = SharedActorState()
 deception_policy = build_deception_policy(settings.deception_policy_mode, settings.qtable_path)
 
 
@@ -126,6 +128,8 @@ async def ingest_event(request: Request, payload: EventIngest, db: AsyncSession 
     _require_ingest_token(request)
     svc = TelemetryService(db)
     session, event = await svc.ingest(payload)
+    source = str(payload.metadata.get("source") or "")
+    shared_actors.record(source, payload.service, payload.action, payload.action_type)
     publish_event({"session_id": str(session.id), "action": event.action[:80], "service": payload.service})
     logger.info("event_ingested", extra={"session_id": str(session.id), "action": event.action[:80]})
     return {"session_id": str(session.id), "event_id": str(event.id)}
@@ -133,7 +137,8 @@ async def ingest_event(request: Request, payload: EventIngest, db: AsyncSession 
 
 def _history_events(req: DeceptionRequest) -> list[dict[str, Any]]:
     commands = [str(h.get("command", "")) for h in req.history] + [req.command]
-    return [{"action": c, "action_type": "command"} for c in commands if c]
+    elsewhere = shared_actors.elsewhere(str(req.behavior_hints.get("source") or ""), req.service)
+    return [*elsewhere, *({"action": c, "action_type": "command"} for c in commands if c)]
 
 
 @app.post("/deception/respond", response_model=DeceptionResponse)
@@ -146,7 +151,7 @@ async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(ge
         session_id=str(session_id),
         session_state={
             "session_depth": req.behavior_hints.get("session_depth", len(req.history)),
-            "semantic_actions": [normalize_action(e["action"]) for e in events],
+            "semantic_actions": [normalize_action(e["action"], e["action_type"]) for e in events],
             "deception_mode": req.deception_mode,
             "source": req.behavior_hints.get("source"),
         },
@@ -180,6 +185,11 @@ async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(ge
         artifacts_exposed=result.artifacts_exposed or decision.expose_artifacts,
         environment_facts=result.environment.facts,
     )
+
+
+@app.get("/analytics/sources")
+async def sources() -> list[dict[str, Any]]:
+    return shared_actors.summary()
 
 
 @app.get("/analysis/quarantine")

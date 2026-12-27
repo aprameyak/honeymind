@@ -57,6 +57,7 @@ def _ingest_headers() -> dict[str, str]:
 
 
 async def emit(payload: dict[str, Any]) -> None:
+    payload["metadata"] = {**payload.get("metadata", {}), "source": SOURCE.get()}
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             await client.post(BACKEND, json=payload, headers=_ingest_headers())

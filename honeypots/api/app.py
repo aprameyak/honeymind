@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+import time
 import uuid
+from contextvars import ContextVar
 from typing import Any
 
 import httpx
@@ -15,6 +17,13 @@ INGEST_TOKEN = os.getenv("INGEST_TOKEN", "").strip()
 
 app = FastAPI(title="HoneyMind Fake Internal API", version="0.9.0-synth")
 
+SOURCE: ContextVar[str] = ContextVar("source", default="")
+
+
+@app.middleware("http")
+async def remember_source(request, call_next):
+    SOURCE.set(request.client.host if request.client else "")
+    return await call_next(request)
 
 def _ingest_headers() -> dict[str, str]:
     if INGEST_TOKEN:
@@ -23,6 +32,7 @@ def _ingest_headers() -> dict[str, str]:
 
 
 async def emit(payload: dict[str, Any]) -> None:
+    payload["metadata"] = {**payload.get("metadata", {}), "source": SOURCE.get()}
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             await client.post(BACKEND, json=payload, headers=_ingest_headers())
@@ -30,8 +40,12 @@ async def emit(payload: dict[str, Any]) -> None:
         pass
 
 
+def _default_session() -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{SERVICE}/{SOURCE.get()}/{int(time.time() // 1800)}"))
+
+
 def session_of(x_session_id: str | None) -> str:
-    return x_session_id or str(uuid.uuid4())
+    return x_session_id or _default_session()
 
 
 @app.get("/health")

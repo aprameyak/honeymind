@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from sqlalchemy import select, func, delete
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -59,7 +60,14 @@ class TelemetryService:
                 metadata_json=payload.metadata or {},
             )
             self.db.add(session)
-            await self.db.flush()
+            try:
+                await self.db.flush()
+            except IntegrityError:
+                # Another request from the same client created it first.
+                await self.db.rollback()
+                session = await self.db.get(Session, payload.session_id)
+                if session is None:
+                    raise
 
         ts = payload.timestamp or utcnow()
         event = Event(
