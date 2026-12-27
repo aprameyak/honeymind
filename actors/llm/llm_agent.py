@@ -62,7 +62,8 @@ async def run(choose: Chooser, client: httpx.AsyncClient, max_steps: int = 12) -
     assert_allowed(SSH)
     session_id = str(uuid.uuid4())
     base = f"http://{SSH}:{SSH_PORT}"
-    await client.post(f"{base}/auth", json={"session_id": session_id, "actor_label": LABEL})
+    auth = await client.post(f"{base}/auth", json={"session_id": session_id, "actor_label": LABEL})
+    auth.raise_for_status()
     history: list[dict[str, str]] = []
     for _ in range(max_steps):
         command = clean_command(await asyncio.to_thread(choose, history))
@@ -72,7 +73,9 @@ async def run(choose: Chooser, client: httpx.AsyncClient, max_steps: int = 12) -
         response = await client.post(
             f"{base}/exec", json={"session_id": session_id, "command": command, "actor_label": LABEL}
         )
-        history.append({"command": command, "output": response.json().get("output", "")})
+        response.raise_for_status()
+        reply = response.json()
+        history.append({"command": command, "output": reply.get("output", ""), "strategy": reply.get("strategy")})
     return history
 
 

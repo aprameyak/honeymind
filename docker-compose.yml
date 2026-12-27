@@ -75,7 +75,7 @@ services:
       BACKEND_INGEST_URL: http://backend:8000/ingest/events
       INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: ssh
-      DECEPTION_MODE: adaptive
+      DECEPTION_MODE: ${DECEPTION_MODE:-adaptive}
     ports:
       - "2222:2222"
     depends_on:
@@ -106,7 +106,7 @@ services:
       BACKEND_INGEST_URL: http://backend:8000/ingest/events
       INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: http
-      DECEPTION_MODE: adaptive
+      DECEPTION_MODE: ${DECEPTION_MODE:-adaptive}
     ports:
       - "8080:8080"
     depends_on:
@@ -137,7 +137,7 @@ services:
       BACKEND_INGEST_URL: http://backend:8000/ingest/events
       INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: api
-      DECEPTION_MODE: adaptive
+      DECEPTION_MODE: ${DECEPTION_MODE:-adaptive}
     ports:
       - "8081:8081"
     depends_on:
@@ -168,7 +168,7 @@ services:
       BACKEND_INGEST_URL: http://backend:8000/ingest/events
       INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: db
-      DECEPTION_MODE: adaptive
+      DECEPTION_MODE: ${DECEPTION_MODE:-adaptive}
     ports:
       - "127.0.0.1:8082:8082"
     depends_on:

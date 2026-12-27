@@ -36,3 +36,9 @@ def test_agent_refuses_hosts_outside_the_lab(monkeypatch):
     monkeypatch.setattr(llm_agent, "SSH", "example.com")
     with pytest.raises(PermissionError):
         asyncio.run(llm_agent.run(lambda _: "whoami", make_client([])))
+
+
+def test_agent_fails_loudly_on_a_server_error():
+    client = httpx.AsyncClient(transport=httpx.MockTransport(lambda request: httpx.Response(503)))
+    with pytest.raises(httpx.HTTPStatusError):
+        asyncio.run(llm_agent.run(lambda _: "whoami", client))

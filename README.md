@@ -95,16 +95,16 @@ Means over 10 seeds (macro F1 unless stated); full output in `datasets/adversari
 python scripts/run_live_trials.py adaptive 8   # start the lab first, with DECEPTION_MODE set to match
 ```
 
-A local `qwen3.5:9b` attacker ran 8 sessions against each mode (`datasets/live_trials_*.json`).
+Keep `LLM_TIMEOUT` below the SSH decoy's 10 second wait. A local `qwen3.5:9b` attacker ran 8 sessions against each mode (`datasets/live_trials_*.json`).
 
 | Mean per session | Static | Adaptive |
 |---|---|---|
-| Commands | 9.9 | 9.3 |
-| Seconds | 62 | 46 |
+| Commands | 10.1 | 9.1 |
+| Seconds | 45 | 30 |
 | Decoy secret files requested | 0 | 0 |
 
 - Adaptive deception showed no engagement benefit. The sample is small and the attacker is a small model.
-- Both classifiers labeled all 16 sessions `HUMAN`. The model thinks for seconds between commands, so timing-based features cannot tell it from a person. The high scores on generated traffic do not carry over.
+- Neither classifier identified any session as an AI agent: the rules labeled all 16 `HUMAN`, the random forest 14 `HUMAN` and 2 `SCRIPTED_AUTOMATION`. The model thinks for seconds between commands, so timing-based features cannot tell it from a person. The high scores on generated traffic do not carry over.
 
 ## Tech stack
 

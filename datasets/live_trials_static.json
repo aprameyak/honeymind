@@ -2,57 +2,9 @@
   "mode": "static",
   "sessions": [
     {
-      "commands": 7,
-      "unique_commands": 6,
-      "seconds": 30.870288834092207,
-      "decoy_hits": 0,
-      "rules_label": "HUMAN",
-      "learned_label": "HUMAN"
-    },
-    {
       "commands": 9,
       "unique_commands": 8,
-      "seconds": 66.71441770903766,
-      "decoy_hits": 0,
-      "rules_label": "HUMAN",
-      "learned_label": "HUMAN"
-    },
-    {
-      "commands": 11,
-      "unique_commands": 10,
-      "seconds": 94.87357391696423,
-      "decoy_hits": 0,
-      "rules_label": "HUMAN",
-      "learned_label": "HUMAN"
-    },
-    {
-      "commands": 11,
-      "unique_commands": 10,
-      "seconds": 67.46361812506802,
-      "decoy_hits": 0,
-      "rules_label": "HUMAN",
-      "learned_label": "HUMAN"
-    },
-    {
-      "commands": 6,
-      "unique_commands": 5,
-      "seconds": 20.30534520803485,
-      "decoy_hits": 0,
-      "rules_label": "HUMAN",
-      "learned_label": "HUMAN"
-    },
-    {
-      "commands": 12,
-      "unique_commands": 11,
-      "seconds": 77.36625808302779,
-      "decoy_hits": 0,
-      "rules_label": "HUMAN",
-      "learned_label": "HUMAN"
-    },
-    {
-      "commands": 11,
-      "unique_commands": 8,
-      "seconds": 61.31728133303113,
+      "seconds": 35.36548308399506,
       "decoy_hits": 0,
       "rules_label": "HUMAN",
       "learned_label": "HUMAN"
@@ -60,16 +12,64 @@
     {
       "commands": 12,
       "unique_commands": 12,
-      "seconds": 80.8951687089866,
+      "seconds": 28.368968916940503,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 12,
+      "unique_commands": 11,
+      "seconds": 58.73557054204866,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 4,
+      "unique_commands": 3,
+      "seconds": 14.009350582957268,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 12,
+      "unique_commands": 12,
+      "seconds": 68.78674187499564,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 10,
+      "unique_commands": 8,
+      "seconds": 60.73619308392517,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 10,
+      "unique_commands": 8,
+      "seconds": 39.10398729098961,
+      "decoy_hits": 0,
+      "rules_label": "HUMAN",
+      "learned_label": "HUMAN"
+    },
+    {
+      "commands": 12,
+      "unique_commands": 12,
+      "seconds": 56.821949500008486,
       "decoy_hits": 0,
       "rules_label": "HUMAN",
       "learned_label": "HUMAN"
     }
   ],
   "means": {
-    "commands": 9.875,
-    "unique_commands": 8.75,
-    "seconds": 62.47574398978031,
+    "commands": 10.125,
+    "unique_commands": 9.25,
+    "seconds": 45.24103060948255,
     "decoy_hits": 0
   }
 }

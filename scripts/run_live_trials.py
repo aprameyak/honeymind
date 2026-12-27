@@ -12,7 +12,7 @@ import os
 import statistics
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -36,9 +36,12 @@ async def session(choose, client) -> dict:
         return command
 
     started = time.perf_counter()
+    start = datetime.now(timezone.utc)
     history = await llm_agent.run(timed, client, int(os.getenv("AGENT_MAX_STEPS", "12")))
     seconds = time.perf_counter() - started
-    start = stamps[0] - timedelta(seconds=1) if stamps else datetime.now(timezone.utc)
+    # The decoy omits the strategy when it answers without the backend; such a session measures nothing.
+    if any(h["strategy"] is None for h in history):
+        raise SystemExit("backend did not answer a command; discarding this run")
     events = [{"timestamp": start, "action_type": "auth", "action": "login user=deploy", "session_depth": 0}]
     events += [
         {"timestamp": t, "action_type": "command", "action": h["command"], "session_depth": i}
