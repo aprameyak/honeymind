@@ -46,6 +46,20 @@ Results appear on the dashboard and through `GET /sessions`, `GET /analytics/clu
 - Simulated actors in `actors/` that generate labeled traffic and refuse to contact any host outside a lab allowlist.
 - An offline evaluation script that compares static vs adaptive engagement, scores the classifier with precision/recall/F1, and compares behavioral, embedding, and hybrid representations.
 
+## Using a local model
+
+With [Ollama](https://ollama.com) on the host, set these in `.env` (use `localhost` instead of `host.docker.internal` outside Docker):
+
+```bash
+LLM_PROVIDER=ollama
+LLM_BASE_URL=http://host.docker.internal:11434/v1
+LLM_MODEL=qwen3.5:9b
+LLM_REASONING_EFFORT=none
+EMBEDDING_MODEL=nomic-embed-text
+```
+
+Neural embeddings are optional and did not improve class separation on the generated sessions (silhouette-style score 0.762 with `nomic-embed-text`, 0.766 with hashing; see `scripts/compare_embeddings.py`). The session summaries are templated, which leaves a model little to add.
+
 ## Tech stack
 
 - Backend: Python 3.12, FastAPI, SQLAlchemy (async), Alembic, PostgreSQL 16
@@ -76,8 +90,8 @@ python scripts/run_evaluation.py
 ## How it works
 
 1. Honeypots (`honeypots/ssh/app.py`, `honeypots/http/app.py`, `honeypots/api/app.py`) post each interaction to `POST /ingest/events` with the `x-ingest-token` header. The SSH emulator asks `POST /deception/respond` for command output.
-2. `backend/deception/policy.py` picks a strategy, either from simple rules over the session's features and actions (`DeceptionPolicy`, the default) or from an epsilon-greedy Q-learning agent over the same five strategies (`QLearningPolicy`, `DECEPTION_POLICY_MODE=qlearning`) whose state is a discretized (command-count bucket, recon-ratio bucket, decoy-touched, deception-level) tuple and whose Q-table persists as JSON so learning survives a restart. `backend/deception/engine.py` returns deterministic responses from a per-session fictional environment and strips prompt-injection patterns from input. The engine has an LLM hook, but no provider is wired up, so all responses are deterministic.
-3. `POST /analysis/recompute` (`backend/services/analysis.py`) maps raw actions to semantic labels, extracts features (`backend/ml/features/extractor.py`), embeds a text summary with a SHA-256 feature-hashing embedding (`backend/ml/embeddings/service.py`, no neural model), then runs DBSCAN, IsolationForest, and the rule-based actor classifier. Each run records algorithm, version, params, and seed.
+2. `backend/deception/policy.py` picks a strategy, either from simple rules over the session's features and actions (`DeceptionPolicy`, the default) or from an epsilon-greedy Q-learning agent over the same five strategies (`QLearningPolicy`, `DECEPTION_POLICY_MODE=qlearning`) whose state is a discretized (command-count bucket, recon-ratio bucket, decoy-touched, deception-level) tuple and whose Q-table persists as JSON so learning survives a restart. `backend/deception/engine.py` answers known commands deterministically from a per-session fictional environment. With a model configured, other commands are answered by the model; without one they return "command not found". Input matching prompt-injection patterns (checked after Unicode normalization and base64 decoding) never reaches the model, and replies that would expose the decoy are discarded. Pattern filtering can still be bypassed.
+3. `POST /analysis/recompute` (`backend/services/analysis.py`) maps raw actions to semantic labels, extracts features (`backend/ml/features/extractor.py`), embeds a text summary (SHA-256 feature hashing by default, or a neural model via `EMBEDDING_MODEL`), then runs DBSCAN, IsolationForest, and the rule-based actor classifier. Each run records algorithm, version, params, and seed.
 4. The dashboard (`frontend/src/app/`) shows an overview, live sessions, a session explorer, clusters, anomalies, experiments, and per-session analysis.
 5. Actors (`actors/scripted/`, `actors/llm/research_agent.py`) replay fixed command lists with different pacing. The "LLM agent" actor follows a scripted plan; it does not call a model.
 

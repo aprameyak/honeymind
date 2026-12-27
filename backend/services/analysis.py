@@ -31,7 +31,8 @@ from ml.features.extractor import (
     vector_as_list,
     FEATURE_KEYS,
 )
-from ml.embeddings.service import EmbeddingService
+from config import settings
+from ml.embeddings.service import EmbeddingService, build_embedding_provider
 from ml.clustering.service import ClusteringService
 from ml.anomaly.detector import AnomalyDetector
 from ml.classification.actor import ActorClassifier
@@ -105,7 +106,9 @@ class AnalysisService:
     def __init__(self, db: AsyncSession, seed: int = 42) -> None:
         self.db = db
         self.seed = seed
-        self.embeddings = EmbeddingService()
+        self.embeddings = EmbeddingService(
+            build_embedding_provider(settings.embedding_model, settings.llm_base_url, settings.llm_api_key)
+        )
         self.clustering = ClusteringService(eps=0.85, min_samples=2)
         self.anomaly = AnomalyDetector(random_seed=seed)
         self.classifier = ActorClassifier()
@@ -212,6 +215,7 @@ class AnalysisService:
                 )
             )
 
+        emb_run.params = {"dim": self.embeddings.provider.dim}
         X = np.array(hybrid_matrix, dtype=np.float64)
         B = np.array(behavioral_matrix, dtype=np.float64)
 

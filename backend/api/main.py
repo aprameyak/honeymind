@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 import uuid
@@ -77,7 +78,14 @@ from deception.llm import build_llm_provider
 from events.bus import publish_event, publish_policy
 
 deception_engine = DeceptionEngine(
-    build_llm_provider(settings.llm_provider, settings.llm_api_key, settings.llm_model, settings.llm_base_url)
+    build_llm_provider(
+        settings.llm_provider,
+        settings.llm_api_key,
+        settings.llm_model,
+        settings.llm_base_url,
+        settings.llm_timeout,
+        settings.llm_reasoning_effort,
+    )
 )
 deception_policy = build_deception_policy(settings.deception_policy_mode, settings.qtable_path)
 
@@ -139,7 +147,8 @@ async def deception_respond(req: DeceptionRequest, db: AsyncSession = Depends(ge
             env.exposed_artifacts.append(path)
 
     publish_policy({"session_id": str(session_id), "strategy": decision.strategy})
-    result = deception_engine.generate_response(
+    result = await asyncio.to_thread(
+        deception_engine.generate_response,
         session_id=str(session_id),
         command=req.command,
         hostname=req.hostname,
