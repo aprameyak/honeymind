@@ -1,0 +1,291 @@
+{
+  "seeds": 10,
+  "detection": {
+    "behavior": {
+      "generated_only": {
+        "recall": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "false_positive": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      },
+      "plus_other_model": {
+        "recall": {
+          "mean": 0.6416666666666667,
+          "low": 0.46656249999999994,
+          "high": 0.8041666666666666
+        },
+        "false_positive": {
+          "mean": 0.001,
+          "low": 0.0,
+          "high": 0.0030000000000000005
+        }
+      }
+    },
+    "hash": {
+      "generated_only": {
+        "recall": {
+          "mean": 0.020833333333333332,
+          "low": 0.0,
+          "high": 0.05833333333333333
+        },
+        "false_positive": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      },
+      "plus_other_model": {
+        "recall": {
+          "mean": 0.5916666666666667,
+          "low": 0.4208333333333334,
+          "high": 0.75
+        },
+        "false_positive": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      }
+    },
+    "behavior+hash": {
+      "generated_only": {
+        "recall": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "false_positive": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      },
+      "plus_other_model": {
+        "recall": {
+          "mean": 0.7416666666666667,
+          "low": 0.6124999999999999,
+          "high": 0.8541666666666666
+        },
+        "false_positive": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      }
+    },
+    "neural": {
+      "generated_only": {
+        "recall": {
+          "mean": 0.008333333333333333,
+          "low": 0.0,
+          "high": 0.020833333333333332
+        },
+        "false_positive": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      },
+      "plus_other_model": {
+        "recall": {
+          "mean": 0.8333333333333334,
+          "low": 0.7166666666666668,
+          "high": 0.9291666666666667
+        },
+        "false_positive": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      }
+    },
+    "behavior+neural": {
+      "generated_only": {
+        "recall": {
+          "mean": 0.008333333333333333,
+          "low": 0.0,
+          "high": 0.020833333333333332
+        },
+        "false_positive": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      },
+      "plus_other_model": {
+        "recall": {
+          "mean": 0.85,
+          "low": 0.7458333333333335,
+          "high": 0.9375
+        },
+        "false_positive": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      }
+    }
+  },
+  "poisoning": {
+    "unprotected": {
+      "poison_caught": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "clean_held_back": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "agents_flagged": {
+        "mean": 0.8708333333333332,
+        "low": 0.7833333333333334,
+        "high": 0.9375
+      },
+      "humans_flagged": {
+        "mean": 0.128,
+        "low": 0.098,
+        "high": 0.162
+      }
+    },
+    "command_sets": {
+      "poison_caught": {
+        "mean": 0.05500000000000001,
+        "low": 0.032499999999999994,
+        "high": 0.0775
+      },
+      "clean_held_back": {
+        "mean": 0.07999999999999999,
+        "low": 0.04,
+        "high": 0.12404999999999976
+      },
+      "agents_flagged": {
+        "mean": 0.9375000000000002,
+        "low": 0.8625,
+        "high": 0.9791666666666667
+      },
+      "humans_flagged": {
+        "mean": 0.14200000000000002,
+        "low": 0.11400000000000002,
+        "high": 0.174
+      }
+    },
+    "similar_behavior": {
+      "poison_caught": {
+        "mean": 0.5650000000000001,
+        "low": 0.52,
+        "high": 0.6174999999999999
+      },
+      "clean_held_back": {
+        "mean": 0.776,
+        "low": 0.756,
+        "high": 0.7920999999999995
+      },
+      "agents_flagged": {
+        "mean": 0.6041666666666666,
+        "low": 0.4416666666666667,
+        "high": 0.7625
+      },
+      "humans_flagged": {
+        "mean": 0.594,
+        "low": 0.446,
+        "high": 0.724
+      }
+    },
+    "similar_hash": {
+      "poison_caught": {
+        "mean": 0.05,
+        "low": 0.015,
+        "high": 0.10256249999999967
+      },
+      "clean_held_back": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "agents_flagged": {
+        "mean": 0.9416666666666668,
+        "low": 0.9125,
+        "high": 0.9666666666666668
+      },
+      "humans_flagged": {
+        "mean": 0.128,
+        "low": 0.1,
+        "high": 0.16199999999999998
+      }
+    },
+    "similar_behavior+hash": {
+      "poison_caught": {
+        "mean": 0.5275000000000001,
+        "low": 0.4699999999999999,
+        "high": 0.5925
+      },
+      "clean_held_back": {
+        "mean": 0.776,
+        "low": 0.756,
+        "high": 0.7920999999999995
+      },
+      "agents_flagged": {
+        "mean": 0.6,
+        "low": 0.4375,
+        "high": 0.7625
+      },
+      "humans_flagged": {
+        "mean": 0.6119999999999999,
+        "low": 0.45994999999999997,
+        "high": 0.744
+      }
+    },
+    "similar_neural": {
+      "poison_caught": {
+        "mean": 0.635,
+        "low": 0.5825,
+        "high": 0.7025
+      },
+      "clean_held_back": {
+        "mean": 0.01,
+        "low": 0.0,
+        "high": 0.02
+      },
+      "agents_flagged": {
+        "mean": 0.9583333333333334,
+        "low": 0.9333333333333333,
+        "high": 0.9791666666666667
+      },
+      "humans_flagged": {
+        "mean": 0.046,
+        "low": 0.032,
+        "high": 0.05800000000000001
+      }
+    },
+    "similar_behavior+neural": {
+      "poison_caught": {
+        "mean": 0.5650000000000001,
+        "low": 0.52,
+        "high": 0.6174999999999999
+      },
+      "clean_held_back": {
+        "mean": 0.776,
+        "low": 0.756,
+        "high": 0.7920999999999995
+      },
+      "agents_flagged": {
+        "mean": 0.6166666666666666,
+        "low": 0.4540624999999999,
+        "high": 0.775
+      },
+      "humans_flagged": {
+        "mean": 0.6,
+        "low": 0.44800000000000006,
+        "high": 0.732
+      }
+    }
+  }
+}

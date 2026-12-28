@@ -29,6 +29,32 @@ Generated traffic does not teach a detector what a model attacker looks like. A 
 
 The perfect scores mean the generated classes are easy to separate.
 
+## Which representation works
+
+`python scripts/run_ablation.py nomic-embed-text`, 10 seeds. Brackets are 95% bootstrap intervals. The test sessions are the 24 real model sessions, each model held out in turn.
+
+| Features | Agents detected, trained with the other model |
+|---|---|
+| Behavior | 64% [47, 80] |
+| Feature hashing | 59% [42, 75] |
+| Neural (`nomic-embed-text`) | 83% [72, 93] |
+| Behavior and hashing | 74% [61, 85] |
+| Behavior and neural | 85% [75, 94] |
+
+Trained on generated traffic alone, every representation detects 2% or less. No generated human was flagged by any of them, which shows that generated humans are easy to tell apart, not that real ones would be.
+
+A poisoning flood replays one model session 40 times and pads each copy with junk commands:
+
+| Defense | Flood copies caught | Clean sessions wrongly held |
+|---|---|---|
+| None | 0% | 0% |
+| Matching command sets (what the lab runs) | 6% | 8% |
+| Similar hashed embeddings | 5% | 0% |
+| Similar neural embeddings | 64% [58, 70] | 1% |
+| Similar behavior features | 57% | 78% |
+
+Neural similarity is the only option here that catches most of the flood without discarding clean traffic. It is measured in the experiment only; the running lab still matches command sets. Behavior features were compared without scaling, so their row says little about behavior-based similarity in general. Each threshold was chosen on separate clean data. The 24 sessions come from two models and are not independent of each other, so the intervals are optimistic.
+
 ## Deception
 
 | Test | Result |
