@@ -48,12 +48,13 @@ A poisoning flood replays one model session 40 times and pads each copy with jun
 | Defense | Flood copies caught | Clean sessions wrongly held |
 |---|---|---|
 | None | 0% | 0% |
-| Matching command sets (what the lab runs) | 6% | 8% |
+| Matching command sets (the default) | 6% | 8% |
 | Similar hashed embeddings | 5% | 0% |
-| Similar neural embeddings | 64% [58, 70] | 1% |
+| Similar neural embeddings | 63% [59, 68] | 1% |
 | Similar behavior features | 57% | 78% |
+| Command sets and neural (the lab with a neural model) | 65% [61, 70] | 8% |
 
-Neural similarity is the only option here that catches most of the flood without discarding clean traffic. It is measured in the experiment only; the running lab still matches command sets. Behavior features were compared without scaling, so their row says little about behavior-based similarity in general. Each threshold was chosen on separate clean data. The 24 sessions come from two models and are not independent of each other, so the intervals are optimistic.
+Neural similarity is the only option here that catches most of the flood without discarding clean traffic. With a neural `EMBEDDING_MODEL` the running lab applies both checks; most of the 8% it holds back comes from command matching. Behavior features were compared without scaling, so their row says little about behavior-based similarity in general. Each threshold was chosen on separate clean data. The 24 sessions come from two models and are not independent of each other, so the intervals are optimistic.
 
 ## Deception
 

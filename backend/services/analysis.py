@@ -34,7 +34,7 @@ from ml.features.extractor import (
     FEATURE_KEYS,
 )
 from config import settings
-from ml.security.quarantine import find_suspicious
+from ml.security.quarantine import command_text, find_suspicious
 from ml.embeddings.service import EmbeddingService, build_embedding_provider
 from ml.clustering.service import ClusteringService
 from ml.anomaly.detector import AnomalyDetector
@@ -278,7 +278,10 @@ class AnalysisService:
         await self.db.flush()
 
         await self.db.execute(delete(AnomalyScore))
-        suspicious = find_suspicious(event_lists)
+        vectors = None
+        if self.embeddings.provider.model_name != "hash":
+            vectors = [await asyncio.to_thread(self.embeddings.embed_session, command_text(e)) for e in event_lists]
+        suspicious = find_suspicious(event_lists, vectors=vectors, cosine=settings.quarantine_cosine)
         for i, session in enumerate(sessions):
             metadata = {k: v for k, v in (session.metadata_json or {}).items() if k != "quarantine"}
             if i in suspicious:
@@ -286,7 +289,7 @@ class AnalysisService:
             session.metadata_json = metadata
         trusted = [i for i in range(len(sessions)) if i not in suspicious]
         anomaly_run.params = {"contamination": 0.15, "quarantined": len(suspicious)}
-        self.anomaly.fit(B[trusted] if trusted else B)
+        self.anomaly.fit(B[trusted])
         anomaly_result = self.anomaly.score_many(B)
         anom_count = 0
         for i, session in enumerate(sessions):
