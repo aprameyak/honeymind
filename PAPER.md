@@ -56,13 +56,13 @@ An earlier comparison on generated classes found neural embeddings no better tha
 - No human sessions, so no real false positive rate. The zero false positives reported are on generated humans.
 - 24 sessions from two small models, not independent of each other.
 - One flooding attack, designed by the authors of the defense. An attacker who rewrites commands may evade embedding similarity too.
-- The neural defense is evaluated offline; the running lab still matches command sets.
+- With a neural model configured the running lab applies command matching and neural similarity together, which caught 66% of copies and held back 9% of clean sessions. The similarity threshold (0.995) was chosen for `nomic-embed-text` and would need choosing again for another model.
 - Consistency across decoys and the effect of response latency on believability were not measured.
 - Engagement was tested against one model with few sessions.
 
 ## 8. Next experiments
 
-Record sessions from consenting volunteers to measure false positives and engagement. Add larger and more varied models. Test paraphrasing floods against the embedding defense, then add it to the running pipeline if it holds.
+Record sessions from consenting volunteers to measure false positives and engagement. Add larger and more varied models. Test paraphrasing floods against the embedding defense.
 
 ## 9. Reproducibility
 

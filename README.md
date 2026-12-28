@@ -46,7 +46,7 @@ Settings live in `.env`; `.env.example` lists and explains them.
 |---|---|
 | `ACTOR_CLASSIFIER` | `rules` (default), `learned` |
 | `DECEPTION_POLICY_MODE` | `rule_based` (default), `qlearning` |
-| `EMBEDDING_MODEL` | `hash` (default), or a model served at `LLM_BASE_URL` |
+| `EMBEDDING_MODEL` | `hash` (default), or a model served at `LLM_BASE_URL`; a neural model also quarantines disguised copies |
 | `LLM_PROVIDER` | `none` (default), or a name such as `ollama` |
 
 To use a local model through [Ollama](https://ollama.com):

@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     llm_timeout: float = 8.0
     llm_reasoning_effort: str = ""
     embedding_model: str = "hash"
+    quarantine_cosine: float = 0.995
     actor_classifier: str = "rules"  # or "learned"
     random_seed: int = 42
     rate_limit_per_minute: int = 120

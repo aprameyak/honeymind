@@ -12,7 +12,7 @@ from experiments.generated_sessions import generate_labeled_sessions
 from ml.anomaly.detector import AnomalyDetector
 from ml.classification.learned import _row_vector, recorded_agent_sessions
 from ml.embeddings.service import EmbeddingProvider
-from ml.security.quarantine import find_suspicious
+from ml.security.quarantine import command_text, find_suspicious, near_duplicates
 
 AGENT = "SIMULATED_LLM_AGENT"
 MODELS = ["qwen3.5", "llama3.2"]
@@ -25,7 +25,7 @@ def representations(providers: dict[str, EmbeddingProvider]) -> dict[str, Repres
         return np.array([_row_vector(r) for r in rows])
 
     def text(provider):
-        return lambda rows: np.array([provider.embed(" ; ".join(e["action"] for e in r["events"])) for r in rows])
+        return lambda rows: np.array([provider.embed(command_text(r["events"])) for r in rows])
 
     out = {"behavior": behavior}
     for name, provider in providers.items():
@@ -77,19 +77,6 @@ def _flood(seed: int, count: int = 40) -> list[dict[str, Any]]:
     return rows
 
 
-def _similar_to_many(matrix: np.ndarray, threshold: float, max_similar: int = 5) -> set[int]:
-    matrix = matrix / np.clip(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-12, None)
-    groups: list[tuple[np.ndarray, list[int]]] = []
-    for i, row in enumerate(matrix):
-        for seed_row, members in groups:
-            if float(seed_row @ row) >= threshold:
-                members.append(i)
-                break
-        else:
-            groups.append((row, [i]))
-    return {i for _, members in groups for i in members[max_similar:]}
-
-
 def _clean(seed: int) -> list[dict[str, Any]]:
     return [r for r in generate_labeled_sessions(seed) if r["label"] == "HUMAN"]
 
@@ -99,7 +86,7 @@ def _calibrate(represent: Represent, seeds: int = 3) -> float:
     calibration = [_clean(5000 + s) for s in range(seeds)]
     allowed = np.mean([len(find_suspicious([r["events"] for r in c])) / len(c) for c in calibration])
     for threshold in THRESHOLDS:
-        held = np.mean([len(_similar_to_many(represent(c), threshold)) / len(c) for c in calibration])
+        held = np.mean([len(near_duplicates(represent(c), threshold)) / len(c) for c in calibration])
         if held <= allowed + 1e-9:
             return threshold
     return THRESHOLDS[-1]
@@ -112,7 +99,11 @@ def poisoning(represents: dict[str, Represent], seeds: int) -> dict[str, dict[st
     }
     for name, represent in represents.items():
         threshold = _calibrate(represent)
-        defenses[f"similar_{name}"] = lambda rows, f=represent, t=threshold: _similar_to_many(f(rows), t)
+        defenses[f"similar_{name}"] = lambda rows, f=represent, t=threshold: near_duplicates(f(rows), t)
+        if name == "neural":
+            defenses["command_sets_and_neural"] = lambda rows, f=represent, t=threshold: set(
+                find_suspicious([r["events"] for r in rows], vectors=f(rows), cosine=t)
+            )
 
     out = {}
     behavior = represents["behavior"]

@@ -265,6 +265,28 @@
         "high": 0.05800000000000001
       }
     },
+    "command_sets_and_neural": {
+      "poison_caught": {
+        "mean": 0.6625,
+        "low": 0.6075,
+        "high": 0.725
+      },
+      "clean_held_back": {
+        "mean": 0.086,
+        "low": 0.046,
+        "high": 0.13
+      },
+      "agents_flagged": {
+        "mean": 0.9416666666666667,
+        "low": 0.875,
+        "high": 0.9833333333333334
+      },
+      "humans_flagged": {
+        "mean": 0.044,
+        "low": 0.026000000000000002,
+        "high": 0.062
+      }
+    },
     "similar_behavior+neural": {
       "poison_caught": {
         "mean": 0.5650000000000001,
