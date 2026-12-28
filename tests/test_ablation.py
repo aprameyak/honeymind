@@ -28,3 +28,9 @@ def test_embeddings_quarantine_copies_the_command_rule_misses():
     assert find_suspicious(sessions) == {}
     held = find_suspicious(sessions, vectors=[[1.0, 0.0]] * 8)
     assert held == {5: "similar_embeddings", 6: "similar_embeddings", 7: "similar_embeddings"}
+
+
+def test_overlapping_similar_rows_cannot_exceed_the_limit():
+    angles = np.radians([-7, 4, -2, 4])
+    matrix = np.column_stack([np.cos(angles), np.sin(angles)])
+    assert near_duplicates(matrix, 0.99, max_similar=2) == {2}

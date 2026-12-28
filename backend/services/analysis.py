@@ -289,7 +289,7 @@ class AnalysisService:
             session.metadata_json = metadata
         trusted = [i for i in range(len(sessions)) if i not in suspicious]
         anomaly_run.params = {"contamination": 0.15, "quarantined": len(suspicious)}
-        self.anomaly.fit(B[trusted] if trusted else B)
+        self.anomaly.fit(B[trusted])
         anomaly_result = self.anomaly.score_many(B)
         anom_count = 0
         for i, session in enumerate(sessions):

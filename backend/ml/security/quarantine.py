@@ -16,18 +16,17 @@ def _similar(a: frozenset[str], b: frozenset[str], threshold: float) -> bool:
 
 
 def near_duplicates(vectors: list[list[float]], cosine: float, max_similar: int = 5) -> set[int]:
-    """Rows beyond the first max_similar in any group of near-identical embeddings."""
+    """Rows that already have max_similar near-identical rows kept ahead of them."""
     matrix = np.asarray(vectors, dtype=np.float64)
     matrix = matrix / np.clip(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-12, None)
-    groups: list[tuple[np.ndarray, list[int]]] = []
+    kept: list[int] = []
+    held = set()
     for i, row in enumerate(matrix):
-        for seed, members in groups:
-            if float(seed @ row) >= cosine:
-                members.append(i)
-                break
+        if int(np.sum(matrix[kept] @ row >= cosine)) >= max_similar:
+            held.add(i)
         else:
-            groups.append((row, [i]))
-    return {i for _, members in groups for i in members[max_similar:]}
+            kept.append(i)
+    return held
 
 
 def command_text(events: list[dict]) -> str:
