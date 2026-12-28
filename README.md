@@ -64,7 +64,7 @@ To let a model attack the lab:
 docker compose --profile actors run actors python -m actors.llm.llm_agent
 ```
 
-Published ports: dashboard 3001, API 8000, SSH 2223 (localhost only), SSH over HTTP 2222, web portal 8080, fake API 8081.
+Ports: dashboard 3001, API 8000, SSH 2223, SSH over HTTP 2222, web portal 8080, fake API 8081, database 8082. Everything but the dashboard listens on localhost only. The decoys sit on a network with no internet access, and a small gateway forwards these ports to them, so they see the gateway as the address of anything connecting from your machine.
 
 ## Development
 
