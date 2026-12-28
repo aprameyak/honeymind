@@ -1,5 +1,3 @@
-"""What one client has done across the decoys, so that they can respond as one environment."""
-
 from __future__ import annotations
 
 from collections import OrderedDict, deque
@@ -21,7 +19,6 @@ class SharedActorState:
             self._sources.popitem(last=False)
 
     def elsewhere(self, source: str, service: str) -> list[dict[str, str]]:
-        """Actions this client took on the other services."""
         return [e for e in self._sources.get(source, ()) if e["service"] != service]
 
     def summary(self) -> list[dict]:

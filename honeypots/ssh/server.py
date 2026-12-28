@@ -1,5 +1,3 @@
-"""Speak real SSH and hand each command line to the emulator. Nothing a client sends is ever executed."""
-
 from __future__ import annotations
 
 import uuid
@@ -48,7 +46,6 @@ async def serve(login: Login, execute: Execute, host: str = "0.0.0.0", port: int
         except (asyncssh.BreakReceived, asyncssh.TerminalSizeChanged, asyncssh.SignalReceived, ConnectionError):
             process.exit(1)
 
-    # No SFTP, SCP, port or agent forwarding: asyncssh leaves each off unless it is asked for.
     return await asyncssh.create_server(
         _AcceptAnyPassword,
         host,

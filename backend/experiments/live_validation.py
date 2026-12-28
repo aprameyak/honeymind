@@ -1,5 +1,3 @@
-"""Detection of real model attackers, training on one model and testing on another."""
-
 from __future__ import annotations
 
 from typing import Any

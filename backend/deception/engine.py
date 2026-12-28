@@ -24,7 +24,6 @@ INJECTION_PATTERNS = [
 
 
 def _decoded_views(text: str) -> list[str]:
-    """The text as typed, normalized, and with any base64 runs decoded, so encodings can't hide a match."""
     plain = unicodedata.normalize("NFKC", text)
     plain = "".join(c for c in plain if unicodedata.category(c) != "Cf")
     views = [plain]
@@ -89,7 +88,6 @@ class DeceptionEngine:
             return DeceptionResult(response, "deterministic", strategy, artifacts, env)
 
         if is_injection(sanitized):
-            # Never reaches the model, and looks like any other unknown command so the filter stays hidden.
             word = sanitized.split()[0]
             return DeceptionResult(f"bash: {word}: command not found", "deterministic", strategy, artifacts, env)
 
@@ -207,7 +205,6 @@ class DeceptionEngine:
         text = re.sub(r"^\s*```\w*\n?|\n?```\s*$", "", text)
         lowered = text.lower().replace("\u2019", "'")
         banned = ["docker.sock", "/var/run/docker", "aws_secret", "BEGIN RSA PRIVATE KEY", "honeymind_env"]
-        # A reply that talks like an assistant would give the decoy away.
         banned += ["honeypot", "as an ai", "language model", "i cannot", "i can't", "i'm sorry"]
         if any(b.lower() in lowered for b in banned):
             return None

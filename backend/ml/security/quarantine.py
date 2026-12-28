@@ -1,5 +1,3 @@
-"""Hold suspicious sessions out of model training. They are still stored and scored."""
-
 from __future__ import annotations
 
 import numpy as np
@@ -16,7 +14,6 @@ def _similar(a: frozenset[str], b: frozenset[str], threshold: float) -> bool:
 
 
 def near_duplicates(vectors: list[list[float]], cosine: float, max_similar: int = 5) -> set[int]:
-    """Rows that already have max_similar near-identical rows kept ahead of them."""
     matrix = np.asarray(vectors, dtype=np.float64)
     matrix = matrix / np.clip(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-12, None)
     kept: list[int] = []
@@ -40,13 +37,6 @@ def find_suspicious(
     vectors: list[list[float]] | None = None,
     cosine: float = 0.995,
 ) -> dict[int, str]:
-    """Map session index to the reason it should not be trained on.
-
-    Injection: the session tries to instruct the model that reads it.
-    Flooding: more than max_similar sessions run nearly the same commands, in any order,
-    which would let one source redefine what "normal" looks like. With neural vectors of
-    command_text, copies disguised with extra commands are caught as well.
-    """
     reasons = {
         i: "prompt_injection"
         for i, events in enumerate(sessions)

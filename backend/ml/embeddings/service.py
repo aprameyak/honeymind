@@ -42,7 +42,6 @@ class HashEmbeddingProvider:
 
 
 class NeuralEmbeddingProvider:
-    """Embeddings from an OpenAI-compatible endpoint, such as a local Ollama."""
 
     def __init__(self, model: str, base_url: str, api_key: str = "", timeout: float = 30.0) -> None:
         self.model_name = model

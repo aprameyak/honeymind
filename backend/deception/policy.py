@@ -166,7 +166,6 @@ class QLearningPolicy:
     epsilon: float = 0.2
     epsilon_min: float = 0.02
     epsilon_decay: float = 0.999
-    # Bounds how far any single source can move the table, however many sessions it opens.
     max_updates_per_source: int = 40
     q_table: dict[str, dict[str, float]] = field(default_factory=dict)
     _updates: dict[str, int] = field(default_factory=dict, repr=False)
@@ -247,7 +246,6 @@ class QLearningPolicy:
         pending = self._pending.get(session_id)
         source = session_state.get("source") or session_id
         if pending is not None and self._spend_update(source):
-            # Reward what happened after the previous action, not what was true before it.
             pending.reward = self._step_reward(hits > pending.decoy_hits, depth, anomaly_score)
             self._update(pending, state)
 
@@ -322,7 +320,6 @@ class AdaptiveDeceptionPolicy:
         anomaly_score: float | None = None,
         previous_deception: list[str] | None = None,
     ) -> PolicyDecision:
-        # The static baseline must never adapt, whichever policy is configured.
         if session_state.get("deception_mode") == "static":
             return PolicyDecision(
                 strategy="static",

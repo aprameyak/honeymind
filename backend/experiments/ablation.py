@@ -1,5 +1,3 @@
-"""Which session representation detects model attackers, and which survives a poisoning flood."""
-
 from __future__ import annotations
 
 import random
@@ -35,7 +33,6 @@ def representations(providers: dict[str, EmbeddingProvider]) -> dict[str, Repres
 
 
 def _interval(values: np.ndarray, rounds: int = 2000) -> dict[str, float]:
-    """95% bootstrap interval over test sessions, after averaging each session over the seeds."""
     rng = np.random.default_rng(0)
     means = rng.choice(values, (rounds, len(values))).mean(axis=1)
     low, high = np.percentile(means, [2.5, 97.5])
@@ -43,7 +40,6 @@ def _interval(values: np.ndarray, rounds: int = 2000) -> dict[str, float]:
 
 
 def detection(represent: Represent, seeds: int) -> dict[str, dict[str, float]]:
-    """Leave one model out: the tested model's sessions never appear in training."""
     out = {}
     for setup in ("generated_only", "plus_other_model"):
         hits, alarms = [], []
@@ -67,7 +63,6 @@ def detection(represent: Represent, seeds: int) -> dict[str, dict[str, float]]:
 
 
 def _flood(seed: int, count: int = 40) -> list[dict[str, Any]]:
-    """One model session replayed many times, each copy dressed up with its own junk commands."""
     rng = random.Random(seed)
     source = rng.choice(recorded_agent_sessions())
     rows = []
@@ -82,7 +77,6 @@ def _clean(seed: int) -> list[dict[str, Any]]:
 
 
 def _calibrate(represent: Represent, seeds: int = 3) -> float:
-    """Loosest threshold that holds back no more clean traffic than the command-set rule does."""
     calibration = [_clean(5000 + s) for s in range(seeds)]
     allowed = np.mean([len(find_suspicious([r["events"] for r in c])) / len(c) for c in calibration])
     for threshold in THRESHOLDS:

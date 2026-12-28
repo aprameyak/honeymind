@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     llm_reasoning_effort: str = ""
     embedding_model: str = "hash"
     quarantine_cosine: float = 0.995
-    actor_classifier: str = "rules"  # or "learned"
+    actor_classifier: str = "rules"
     random_seed: int = 42
     rate_limit_per_minute: int = 120
     max_request_bytes: int = 65536

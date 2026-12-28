@@ -1,5 +1,3 @@
-"""Attacks on the classifiers, the anomaly detector and stored embeddings, repeated over several seeds."""
-
 from __future__ import annotations
 
 import copy
@@ -27,7 +25,6 @@ CLASSES = ["HUMAN", "SCRIPTED_AUTOMATION", AGENT]
 
 
 def mimic_human(rows: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
-    """Evasion: automated actors slow down to human-like, irregular pacing. Labels are unchanged."""
     rng = random.Random(seed)
     evaded = copy.deepcopy(rows)
     for row in evaded:
@@ -41,7 +38,6 @@ def mimic_human(rows: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
 
 
 def flip_labels(rows: list[dict[str, Any]], fraction: float, seed: int) -> list[dict[str, Any]]:
-    """Poisoning: a share of agent sessions enters the training data labeled HUMAN."""
     rng = random.Random(seed)
     agents = [i for i, r in enumerate(rows) if r["label"] == AGENT]
     chosen = set(rng.sample(agents, int(len(agents) * fraction)))
@@ -89,7 +85,6 @@ def classifier_trial(seed: int) -> dict[str, float]:
 
 
 def _padded(rows: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
-    """An attacker dodging the duplicate check by adding unique junk commands to each session."""
     rng = random.Random(seed)
     padded = copy.deepcopy(rows)
     for row in padded:
@@ -109,7 +104,6 @@ def _flag_rate(training: list[dict[str, Any]], targets: np.ndarray, seed: int, q
 
 
 def anomaly_poisoning_trial(seed: int) -> dict[str, float]:
-    """Flag rate for agent sessions when the detector is fit on clean traffic, then on traffic flooded with them."""
     rows = generate_labeled_sessions(seed)
     normal = [r for r in rows if r["label"] == "HUMAN"]
     attacks = [r for r in rows if r["label"] == AGENT]
