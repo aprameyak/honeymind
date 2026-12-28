@@ -12,12 +12,12 @@ Can poisoning-resistant behavioral and semantic learning improve an adaptive hon
 
 ## 2. Related work
 
-- **Language models as honeypots.** shelLM generates shell output with a cloud model and reports that evaluators mostly found it consistent with a real shell [1]. Otal and Canbaz fine-tune an open model on attacker commands and responses [2].
-- **Detecting AI agents.** Reworr and Volkov deploy an SSH honeypot that uses prompt injection and response timing to separate bots, language-model agents and humans, and report very few likely agents among millions of connections [3].
-- **Adaptive honeypots.** Heliza uses a variant of reinforcement learning to choose honeypot behavior against attackers [4].
+- **Language models as honeypots.** shelLM generates shell output with a cloud model [1], and Otal and Canbaz fine-tune an open model for the same purpose [2]. LLMHoney serves common commands from a cache and sends the rest to a model, and compares models on accuracy and latency [8]. HoneyGPT adds structured prompting and long-term interaction memory to a shell honeypot, with a three-month field evaluation [9].
+- **Deception that changes with the attacker.** Heliza uses a variant of reinforcement learning to choose honeypot behavior [4]. Beltrán-López et al. redirect suspicious traffic to honeypots created on demand and filled with generated data [10]. Jeppu et al. describe a swarm of honeypots that learn independently, tested against a model-driven attacker [11]. Zhu and Al Bari model the coordination of deception agents as a game and report gains in simulation [12].
+- **AI attackers.** Reworr and Volkov use prompt injection and response timing on a public SSH honeypot to find language-model agents, and report very few likely agents among millions of attempts [3]. Prinos, Brush and Denton compare many models with human participants and find that assumptions behind deception designed for people do not reliably carry over [13].
 - **Attacks on learning systems.** Training data can be poisoned to raise a model's error [5], and text a model reads can carry instructions that take it over [6]. Both apply to a honeypot, whose inputs come entirely from its adversary.
 
-HoneyMind combines these ideas. The combination is not by itself a contribution. The part worth developing is the comparison of representations for detecting disguised poisoning in data an adversary controls. This review is short and has not established that the comparison is new.
+HoneyMind's architecture is close to prior work, in particular the honeypot swarm of [11] and the model-backed shells of [8] and [9], so the architecture is not the contribution. The part worth developing is the comparison of representations for detecting disguised poisoning in data an adversary controls. This review rests largely on abstracts and publication records, and has not established that the comparison is new.
 
 ## 3. System
 
@@ -85,3 +85,9 @@ The recorded model sessions are in `backend/ml/classification/recorded_agents.js
 5. B. Biggio, B. Nelson, P. Laskov. Poisoning Attacks against Support Vector Machines. ICML, 2012. https://arxiv.org/abs/1206.6389
 6. K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, M. Fritz. Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection. 2023. https://arxiv.org/abs/2302.12173
 7. F. T. Liu, K. M. Ting, Z.-H. Zhou. Isolation Forest. IEEE ICDM, 2008.
+8. P. Malhotra. LLMHoney: A Real-Time SSH Honeypot with Large Language Model-Driven Dynamic Response Generation. 2025. https://arxiv.org/abs/2509.01463
+9. Z. Wang, J. You, H. Wang, T. Yuan, S. Lv, Y. Wang, L. Sun. HoneyGPT: Breaking the Trilemma in Terminal Honeypots with Large Language Model. 2024. https://arxiv.org/abs/2406.01882
+10. P. Beltrán-López, M. Gil Pérez, E. Vasilomanolakis, P. Nespoli. Reactive Cyber Deception: Stealth-Based Adaptive Redirection to On-Demand Honeypots with AI-Driven Data Generation. Computer Networks 281, 2026. https://doi.org/10.1016/j.comnet.2026.112203
+11. R. Jeppu, Shreya, Vaibhav S H, S. Achari, K. Venkatesh. AI-Generated Honeypot Swarm with Adversarial Learning. IJERT 15(3), 2026. https://www.ijert.org/ai-generated-honeypot-swarm-with-adversarial-learning-ijertv15is030707
+12. Q. Zhu, M. A. Al Bari. Agentic AI for Cyber Deception: A Gestalt Game-Theoretic Approach to Defending Against Botnet DDoS Attacks. HICSS, 2026. https://doi.org/10.24251/HICSS.2026.150
+13. K. Prinos, L. Brush, C. Denton. Honeyquest for LLMs: Rethinking Cyber Deception for AI Attackers. 2026. https://arxiv.org/abs/2606.21037
