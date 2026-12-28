@@ -77,9 +77,6 @@ services:
       HONEYPOT_SERVICE: ssh
       DECEPTION_MODE: ${DECEPTION_MODE:-adaptive}
       SSH_PROTOCOL_PORT: "2223"
-    ports:
-      - "2222:2222"
-      - "127.0.0.1:2223:2223"
     depends_on:
       - backend
     networks:
@@ -109,8 +106,6 @@ services:
       INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: http
       DECEPTION_MODE: ${DECEPTION_MODE:-adaptive}
-    ports:
-      - "8080:8080"
     depends_on:
       - backend
     networks:
@@ -140,8 +135,6 @@ services:
       INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: api
       DECEPTION_MODE: ${DECEPTION_MODE:-adaptive}
-    ports:
-      - "8081:8081"
     depends_on:
       - backend
     networks:
@@ -171,8 +164,6 @@ services:
       INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
       HONEYPOT_SERVICE: db
       DECEPTION_MODE: ${DECEPTION_MODE:-adaptive}
-    ports:
-      - "127.0.0.1:8082:8082"
     depends_on:
       - backend
     networks:
@@ -192,6 +183,37 @@ services:
           cpus: "0.5"
           memory: 256M
           pids: 64
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "127.0.0.1:2222:2222"
+      - "127.0.0.1:2223:2223"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      - honeypot-ssh
+      - honeypot-http
+      - honeypot-api
+      - honeypot-db
+    networks:
+      - edge_net
+      - honeypot_net
+    read_only: true
+    tmpfs:
+      - /tmp:size=16M,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
 
   kafka:
     image: apache/kafka:3.8.0
@@ -248,6 +270,8 @@ services:
           memory: 256M
 
 networks:
+  edge_net:
+    driver: bridge
   backend_net:
     driver: bridge
   honeypot_net:

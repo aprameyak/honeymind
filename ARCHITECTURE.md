@@ -70,6 +70,7 @@ SIMULATED ACTORS (Human | Scripted | LLM Agent)
 
 - No privileged containers; no Docker socket mounts
 - No host networking; `honeypot_net` is `internal: true` (no Internet egress from honeypots)
+- Docker does not publish ports from an internal-only network, so `gateway` (nginx, TCP forwarding only) joins both `edge_net` and `honeypot_net` and is published on localhost
 - Read-only root filesystems where practical; tmpfs for writable scratch
 - CPU / memory / PID limits on all honeypot services
 - Synthetic secrets only; env validation rejects real-looking production keys at startup

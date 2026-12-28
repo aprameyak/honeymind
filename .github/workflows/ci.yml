@@ -29,6 +29,30 @@ jobs:
           PYTHONPATH=backend:tests:. python scripts/run_evaluation.py
           PYTHONPATH=backend:tests:. python scripts/check_evaluation.py
 
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up -d --build
+      - name: Decoys answer through the gateway
+        run: |
+          for url in 8000/health 2222/health 8080/ 8081/v1/hosts 8082/health; do
+            curl -sf -o /dev/null --retry 20 --retry-delay 3 --retry-all-errors "http://localhost:$url"
+          done
+          ssh-keyscan -T 10 -p 2223 localhost | grep -q ssh-ed25519
+      - name: Decoys have no internet access
+        run: |
+          for service in honeypot-ssh honeypot-http honeypot-api honeypot-db; do
+            ! docker compose exec -T "$service" python -c "import socket; socket.create_connection(('1.1.1.1', 443), 5)"
+          done
+      - name: Traffic reaches the backend
+        run: |
+          docker compose --profile actors run --rm --build actors
+          curl -sf -X POST http://localhost:8000/analysis/recompute
+      - if: failure()
+        run: docker compose logs --tail 50
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
