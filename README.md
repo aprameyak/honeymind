@@ -36,7 +36,7 @@ ssh -p 2223 deploy@localhost
 - **Clustering and anomaly detection** over behavioral features and text embeddings.
 - **Defenses** for the models themselves: prompt injection filtering, quarantine of poisoned sessions, and detection of altered embeddings.
 
-Findings, with their limits, are in [RESULTS.md](RESULTS.md). The design is in [ARCHITECTURE.md](ARCHITECTURE.md).
+Findings, with their limits, are in [RESULTS.md](RESULTS.md). A paper draft is in [PAPER.md](PAPER.md). The design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Configuration
 
