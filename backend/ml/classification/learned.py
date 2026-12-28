@@ -35,7 +35,6 @@ def _row_vector(row: dict[str, Any]) -> list[float]:
 
 
 def recorded_agent_sessions(model: str | None = None) -> list[dict[str, Any]]:
-    """Command sequences and timings captured from local models attacking the SSH decoy."""
     start = datetime(2026, 12, 27, tzinfo=timezone.utc)
     return [
         {
@@ -49,7 +48,6 @@ def recorded_agent_sessions(model: str | None = None) -> list[dict[str, Any]]:
 
 
 class LearnedActorClassifier:
-    """Random forest over behavioral features and the mix of command types."""
 
     def __init__(self, seed: int = 42) -> None:
         self.model = RandomForestClassifier(n_estimators=100, random_state=seed)

@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Run the model attacker against the running lab and measure engagement.
-
-Start the lab first. Usage: run_live_trials.py <static|adaptive> <sessions>
-"""
 
 from __future__ import annotations
 
@@ -39,7 +35,6 @@ async def session(choose, client) -> dict:
     start = datetime.now(timezone.utc)
     history = await llm_agent.run(timed, client, int(os.getenv("AGENT_MAX_STEPS", "12")))
     seconds = time.perf_counter() - started
-    # The decoy omits the strategy when it answers without the backend; such a session measures nothing.
     if any(h["strategy"] is None for h in history):
         raise SystemExit("backend did not answer a command; discarding this run")
     events = [{"timestamp": start, "action_type": "auth", "action": "login user=deploy", "session_depth": 0}]

@@ -64,7 +64,6 @@ class TelemetryService:
             try:
                 await self.db.flush()
             except IntegrityError:
-                # Another request from the same client created it first.
                 await self.db.rollback()
                 session = await self.db.get(Session, payload.session_id)
                 if session is None:

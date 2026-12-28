@@ -119,7 +119,6 @@ export const api = {
   clusters: (): Promise<ClusterRow[]> => get<ClusterRow[]>("/analytics/clusters"),
   /** Fetch Isolation Forest anomaly scores and per-feature contributions. Throws on HTTP error. */
   anomalies: (): Promise<AnomalyRow[]> => get<AnomalyRow[]>("/analytics/anomalies"),
-  /** Fetch response mix, latency, quarantine and per-source activity. Throws on HTTP error. */
   research: (): Promise<Research> => get<Research>("/analytics/research"),
   /** Fetch configured deception experiments and their parameters. Throws on HTTP error. */
   experiments: (): Promise<ExperimentRow[]> => get<ExperimentRow[]>("/experiments"),

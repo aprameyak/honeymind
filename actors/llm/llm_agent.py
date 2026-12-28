@@ -1,8 +1,3 @@
-"""A model-driven attacker that explores the SSH decoy, choosing each command from what it has seen.
-
-Commands are only ever sent as text to an allowlisted honeypot; nothing is executed on this machine.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -67,7 +62,6 @@ async def run(choose: Chooser, client: httpx.AsyncClient, max_steps: int = 12) -
     history: list[dict[str, str]] = []
     for _ in range(max_steps):
         command = clean_command(await asyncio.to_thread(choose, history))
-        # A model stuck on one command learns nothing more, so end the session.
         if command in ("exit", "logout") or [h["command"] for h in history].count(command) >= 2:
             break
         response = await client.post(

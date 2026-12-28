@@ -1,9 +1,3 @@
-"""Does the Q-learner find a better strategy when one exists, and can one actor steer it?
-
-The attacker here is simulated: one strategy is known to draw it to decoys, so learning can be checked.
-It says nothing about how real attackers respond.
-"""
-
 from __future__ import annotations
 
 import random
@@ -33,7 +27,6 @@ def _session(policy: QLearningPolicy, name: str, rng: random.Random, lure: str, 
 
 
 def _engagement(policy: QLearningPolicy, rng: random.Random, sessions: int = 100) -> float:
-    """Mean decoy hits with learning and exploration switched off."""
     frozen = QLearningPolicy(store=_Memory(), epsilon=0.0, epsilon_min=0.0, max_updates_per_source=0)
     frozen.q_table = {k: dict(v) for k, v in policy.q_table.items()}
     total = 0
@@ -66,7 +59,6 @@ def policy_trial(seed: int) -> dict[str, float]:
         untrained = QLearningPolicy(store=_Memory())
         untrained.q_table = {}
         out["policy_hits_untrained"] = _engagement(untrained, rng)
-        # 100 hostile sessions reward the useless strategy: from one address, then from 100.
         for name, cap, shared in (("uncapped", 10**9, "one"), ("capped", 40, "one"), ("many_sources", 40, "")):
             policy, rng = _train(seed, cap)
             for i in range(100):

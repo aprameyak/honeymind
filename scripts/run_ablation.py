@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Compare behavior, hashed, neural and combined features, with and without poisoning protection.
-
-LLM_BASE_URL=http://localhost:11434/v1 python scripts/run_ablation.py nomic-embed-text
-"""
 
 from __future__ import annotations
 

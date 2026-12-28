@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Compare hashed and neural session embeddings on the generated labeled sessions.
-
-LLM_BASE_URL=http://localhost:11434/v1 python scripts/compare_embeddings.py nomic-embed-text
-"""
 
 from __future__ import annotations
 
