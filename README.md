@@ -66,6 +66,18 @@ docker compose --profile actors run actors python -m actors.llm.llm_agent
 
 Ports: dashboard 3001, API 8000, SSH 2223, SSH over HTTP 2222, web portal 8080, fake API 8081, database 8082. Everything but the dashboard listens on localhost only. The decoys sit on a network with no internet access, and a small gateway forwards these ports to them, so they see the gateway as the address of anything connecting from your machine.
 
+## Environment Variables
+
+The scripted actors read these variables from the environment. The defaults below match `actors/scripted/human_sim.py`, `actors/scripted/recon_bot.py`, and `actors/allowlist.py`; override them when running the actors against custom hosts or ports.
+
+| Variable | Default | Description |
+|---|---|---|
+| `SSH_HOST` | `localhost` | Host the scripted actors use to reach the SSH-over-HTTP decoy. |
+| `SSH_PORT` | `2222` | Port of the SSH-over-HTTP decoy on `SSH_HOST`. |
+| `HTTP_URL` | `http://localhost:8080` | Base URL of the web portal decoy used by the recon actor. |
+| `API_URL` | `http://localhost:8081` | Base URL of the fake API decoy used by the recon actor. |
+| `ALLOWLIST` | *(empty)* | Comma-separated extra hostnames the actors may contact, added to the built-in lab hosts (`honeypot-ssh`, `honeypot-http`, `honeypot-api`, `backend`, `localhost`, `127.0.0.1`). |
+
 ## Development
 
 Python 3.12:
