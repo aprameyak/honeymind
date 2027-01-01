@@ -10,11 +10,9 @@ from typing import Any
 import numpy as np
 from sklearn.metrics import classification_report, confusion_matrix, f1_score, precision_score, recall_score
 
-from ml.features.extractor import extract_features, normalize_action, build_session_summary, normalize_features, vector_as_list
+from ml.features.extractor import extract_features, normalize_action, build_session_summary, vector_as_list
 from ml.embeddings.service import EmbeddingService
 from ml.classification.actor import ActorClassifier
-from ml.anomaly.detector import AnomalyDetector
-from ml.clustering.service import ClusteringService
 
 
 def engagement_metrics(events: list[dict[str, Any]]) -> dict[str, float]:

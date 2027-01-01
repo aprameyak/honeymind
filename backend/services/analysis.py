@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from datetime import datetime, timezone
 from typing import Any, Optional
 
 from sqlalchemy import select, func, delete
@@ -21,7 +20,6 @@ from models.db import (
     ModelRun,
     Experiment,
     DeceptionArtifact,
-    DeceptionInteraction,
     utcnow,
 )
 from models.schemas import EventIngest

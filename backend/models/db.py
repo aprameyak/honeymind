@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import logging
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Optional
+from typing import Optional
 
 from sqlalchemy import (
     Boolean,
@@ -15,9 +14,7 @@ from sqlalchemy import (
     String,
     Text,
     JSON,
-    UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import TypeDecorator
 

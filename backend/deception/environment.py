@@ -26,7 +26,6 @@ SYNTHETIC_USERS = [
 
 
 def _default_filesystem(hostname: str) -> dict[str, str]:
-    host = SYNTHETIC_TOPOLOGY["hosts"].get(hostname, SYNTHETIC_TOPOLOGY["hosts"]["web-01"])
     return {
         "/etc/hostname": hostname,
         "/etc/hosts": (

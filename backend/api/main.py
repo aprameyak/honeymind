@@ -376,7 +376,6 @@ async def analytics_anomalies(db: AsyncSession = Depends(get_db)) -> list[Anomal
 @app.get("/analytics/pca")
 async def analytics_pca(db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
     # Lightweight recompute coords from stored normalized features + embeddings for viz.
-    svc = AnalysisService(db, seed=settings.random_seed)
     # Return last overview-compatible structure via on-demand clustering coords if features exist.
     result = await db.execute(
         select(Session).options(selectinload(Session.features), selectinload(Session.embeddings))

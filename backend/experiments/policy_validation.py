@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import random
 
-from deception.policy import ACTIONS, QLearningPolicy
+from deception.policy import QLearningPolicy
 
 BEST = "infra_clues"
 POISON = "deterministic"

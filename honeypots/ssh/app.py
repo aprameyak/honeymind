@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 BACKEND = os.getenv("BACKEND_INGEST_URL", "http://backend:8000/ingest/events")
 DECEPTION_URL = os.getenv("DECEPTION_URL", "http://backend:8000/deception/respond")
